@@ -1,5 +1,25 @@
 import { test, expect } from '@playwright/test';
 
+test('binary channel remembers its tiled hero and respects motion changes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/?lang=en');
+  const original = page.locator('#attractor'), boxes = page.locator('.hero__binary');
+  const picture = () => boxes.evaluate(el => el.toDataURL());
+  await page.keyboard.press('3');
+  await expect(boxes).toBeVisible();
+  await expect(original).toBeHidden();
+  await page.reload();
+  await expect(boxes).toBeVisible();
+  const frozen = await picture();
+  await page.waitForTimeout(200);
+  expect(await picture()).toBe(frozen);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect.poll(picture).not.toBe(frozen);
+  await page.locator('[data-channel="pl"]').click();
+  await expect(original).toBeVisible();
+  await expect(boxes).toBeHidden();
+});
+
 // Interrupt the first frame after one map pass. Subsequent frames keep the real
 // time budget, so the renderer can complete warmup even on a slow machine.
 async function instrument(page, action) {

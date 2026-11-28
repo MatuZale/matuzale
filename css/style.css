@@ -5,6 +5,8 @@
   --surface: #ffffff;
   --surface-2: #f6f3ff;
   --text: #17152b;
+  --nav-shark: #20212a;
+  --nav-eye: #ee7848;
   --muted: #5a5775;
   --line: rgba(23, 21, 43, 0.1);
   --accent: #c62860;
@@ -87,6 +89,8 @@
   --surface: #15132b;
   --surface-2: #1b1836;
   --text: #ece9ff;
+  --nav-shark: #f8eedd;
+  --nav-eye: #b14720;
   --muted: #a5a1c7;
   --line: rgba(236, 233, 255, 0.1);
   --accent: #ff799f;
@@ -159,6 +163,8 @@
     --surface: #15132b;
     --surface-2: #1b1836;
     --text: #ece9ff;
+    --nav-shark: #f8eedd;
+    --nav-eye: #b14720;
     --muted: #a5a1c7;
     --line: rgba(236, 233, 255, 0.1);
     --accent: #ff799f;
@@ -264,9 +270,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   border-bottom-color: var(--line);
 }
 .nav__brand {
-  font: 700 1.5rem var(--font-head); color: var(--text); letter-spacing: -0.03em;
+  display: inline-grid; place-items: center; flex: none; color: var(--text);
 }
-.nav__brand span { color: var(--accent); }
+.nav__mark { display: block; color: var(--nav-shark); --mz-eye-ink: var(--nav-eye); }
 .nav__brand:hover { text-decoration: none; }
 .nav__links { display: flex; gap: clamp(0.8rem, 2vw, 1.8rem); }
 .nav__links a {
@@ -373,7 +379,7 @@ main[tabindex="-1"]:focus, main [tabindex="-1"]:focus { outline: none; }
 .hero__title {
   font-size: clamp(3.2rem, 11vw, 8rem); font-weight: 700; margin: 1.2rem 0 1.4rem; letter-spacing: -0.045em; line-height: 0.95; color: var(--text);
 }
-/* A full stop in the accent, like the one in the TM. logo. */
+/* Accent the final stop in the section lettering. */
 .end-dot { color: var(--accent); }
 .bentos .end-dot { color: #aaff00; }
 .hero__title .phd { font-size: 0.4em; letter-spacing: -0.02em; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -1389,10 +1395,10 @@ h2 em { font-style: normal; background: var(--grad); -webkit-background-clip: te
 
 /* ───────────────────────── Unlisted experiments ───────────────────────── */
 .nav__brand { position: relative; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-.nav__brand::before, .nav__brand::after { content: attr(data-text); position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.nav__echo { opacity: 0; pointer-events: none; --mz-eye-ink: currentColor; }
 .nav__brand.is-glitching { animation: signal-jitter var(--glitch-duration, .28s) steps(2, end); }
-.nav__brand.is-glitching::before { color: #ff5ecb; opacity: .85; animation: signal-red var(--glitch-duration, .28s) steps(2, end); }
-.nav__brand.is-glitching::after { color: #ffbf35; opacity: .85; animation: signal-blue var(--glitch-duration, .28s) steps(2, end); }
+.nav__brand.is-glitching .nav__echo--red { color: #ff5ecb; opacity: .85; animation: signal-red var(--glitch-duration, .28s) steps(2, end); }
+.nav__brand.is-glitching .nav__echo--blue { color: #ffbf35; opacity: .85; animation: signal-blue var(--glitch-duration, .28s) steps(2, end); }
 @keyframes signal-jitter { 0%, 100% { transform: none; } 25% { transform: translate(1px, -1px); } 50% { transform: translate(-1px, 0); } 75% { transform: translate(1px, 1px); } }
 @keyframes signal-red { 0%, 100% { clip-path: inset(10% 0 65%); transform: translateX(-3px); } 35% { clip-path: inset(45% 0 30%); transform: translateX(3px); } 70% { clip-path: inset(20% 0 50%); transform: translateX(-2px); } }
 @keyframes signal-blue { 0%, 100% { clip-path: inset(60% 0 10%); transform: translateX(3px); } 35% { clip-path: inset(15% 0 60%); transform: translateX(-2px); } 70% { clip-path: inset(65% 0 5%); transform: translateX(2px); } }
@@ -1449,8 +1455,8 @@ body.observer-open { overflow: hidden; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js .reveal { opacity: 1; transform: none; }
-  .nav__brand.is-glitching { text-shadow: -2px 0 #ff5ecb, 2px 0 #ffbf35; }
-  .nav__brand.is-glitching::before, .nav__brand.is-glitching::after { display: none; }
+  .nav__brand.is-glitching .nav__mark { filter: drop-shadow(1px 0 #ffbf35); }
+  .nav__brand.is-glitching .nav__echo { display: none; }
 }
 
 /* The last signal: a quiet bridge from contact to the circuit board. */

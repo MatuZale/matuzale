@@ -528,7 +528,10 @@ document.getElementById("year").textContent = new Date().getFullYear();
    x' = sin(a·y) + c·cos(a·x), y' = sin(b·x) + d·cos(b·y). */
 (function attractor() {
   const canvas = document.getElementById("attractor");
+  if (!canvas) return;
   const hero = document.getElementById("top");
+  const binaryCanvas = hero.querySelector(".hero__binary");
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const PARTICLES = 26000, STEPS = 3, DECAY = .86, RECYCLE = 64;
@@ -566,6 +569,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
   // be run fast to get out of a periodic window (see watch).
   let clock = 20000, speed = 1, last = 0, lowSamples = 0, ticks = 0, cursor = 0;
   let live = PARTICLES, weight = 1, interval = 1000 / 60, cost = 0, judged = 0;
+  let binary = false, boxes = null;
   function seed() {
     for (let i = 0; i < PARTICLES; i++) {
       px[i] = (Math.random() - .5) * 2;
@@ -573,10 +577,17 @@ document.getElementById("year").textContent = new Date().getFullYear();
     }
   }
   function resize() {
+    if (binary) {
+      boxes.resize();
+      if (visible && !document.hidden) boxes.draw(0);
+      schedule();
+      return;
+    }
     const rect = hero.getBoundingClientRect();
     const k = Math.min(1, 900 / Math.max(1, rect.width, rect.height));
-    W = Math.max(2, Math.round(rect.width * k));
-    H = Math.max(2, Math.round(rect.height * k));
+    const width = Math.max(2, Math.round(rect.width * k)), height = Math.max(2, Math.round(rect.height * k));
+    if (W === width && H === height) { schedule(); return; }
+    W = width; H = height;
     canvas.width = W; canvas.height = H;
     density = new Float32Array(W * H);
     img = ctx.createImageData(W, H);
@@ -665,13 +676,21 @@ document.getElementById("year").textContent = new Date().getFullYear();
   function loop(time) {
     raf = 0;
     if (!visible || document.hidden || root.classList.contains("is-tape-paused")) { last = 0; return; }
+    if (binary) {
+      if (!last || time - last >= 1000 / 60 - 3) {
+        boxes.draw(motion.matches || !last ? 0 : Math.min(time - last, 100));
+        last = time;
+      }
+      if (!motion.matches) schedule();
+      return;
+    }
     // A screen faster than the interval skips frames (the 3 ms let a 60 Hz screen through every time).
     if (last && !dirty && time - last < interval - 3) { schedule(); return; }
     const start = performance.now(), steady = !dirty && !warmup;
     if (dirty) {
       seed(); density.fill(0);
       clock = 20000; speed = 1; lowSamples = 0;
-      warmup = reducedMotion ? 40 : 8;
+      warmup = motion.matches ? 40 : 8;
       last = 0;
       dirty = false;
     }
@@ -680,11 +699,11 @@ document.getElementById("year").textContent = new Date().getFullYear();
       // completed picture is still painted only once, even with reduced motion.
       do { frame(0); warmup--; } while (warmup && performance.now() - start < 4);
       if (warmup) { schedule(); return; }
-    } else if (!reducedMotion) frame(last ? Math.min(time - last, 100) : 16);
+    } else if (!motion.matches) frame(last ? Math.min(time - last, 100) : 16);
     last = time;
     paint();
-    if (steady && !reducedMotion) adapt(performance.now() - start);
-    if (!reducedMotion) schedule();
+    if (steady && !motion.matches) adapt(performance.now() - start);
+    if (!motion.matches) schedule();
   }
   function themeChange() {
     const stops = colours[currentTheme()];
@@ -702,7 +721,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
       const value = Math.log(1 + k / SHADES) * gain;
       shade[k] = lut[value > 255 ? 255 : value | 0];
     }
-    if (!warmup) paint();
+    if (!binary && !warmup) paint();
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", currentTheme() === "dark" ? "#0b0a1a" : "#fbfaff");
   }
@@ -715,14 +734,28 @@ document.getElementById("year").textContent = new Date().getFullYear();
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 150);
   });
+  function syncChannel() {
+    const next = root.classList.contains("is-binary") && !!binaryCanvas;
+    if (next === binary) return;
+    if (next && !boxes) {
+      boxes = createBinaryAttractor(binaryCanvas, x => lookup(sinTable, x), x => lookup(cosTable, x));
+      if (!boxes) return;
+    }
+    binary = next;
+    last = 0;
+    resize();
+    if (!binary && !dirty && !warmup) paint();
+  }
+  document.addEventListener("channelchange", syncChannel);
+  motion.addEventListener("change", () => { last = 0; schedule(); });
   // The hero's bottom fades into the page: once only that is left, under the nav, the cloud rests.
   if ("IntersectionObserver" in window) new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) schedule();
-    else { cancelAnimationFrame(raf); raf = 0; }
+    else { cancelAnimationFrame(raf); raf = 0; last = 0; }
   }, { threshold: 0, rootMargin: "-20% 0px 0px 0px" }).observe(hero);
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; last = 0; }
     else schedule();
   });
   document.addEventListener("tape-pause-change", () => { cancelAnimationFrame(raf); raf = 0; last = 0; schedule(); });
@@ -730,6 +763,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
   systemDark.addEventListener("change", themeChange);
   resize();
   themeChange();
+  syncChannel();
 })();
 
 /* A rare, silent sonar echo on the BENTOS schematic, only while it is visible. */
