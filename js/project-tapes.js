@@ -46,7 +46,7 @@
     orbitals: 'An interactive atlas of 30 hydrogen orbitals for n = 1–4, written in C++17 with GLFW and OpenGL. Monte Carlo sampling turns probability density into clouds of points that you can rotate and explore.',
     physics: 'Browser demos made for public science events: a small quantum lab and a genetic algorithm tackling the travelling-salesman problem. Visitors can explore abstract ideas through experiments and changing visual results.',
     quantum: 'Two research tools from my PhD: an SDP test for decomposable positive maps and a Young–Yamanouchi basis generator. They turn parts of quantum-information theory into calculations that can be reproduced.',
-    'box-field': 'Drop in a photo or video and compare two grids. One keeps each numbered box in its own cell. The other joins neighbouring cells into larger blocks. Switch a five-colour tape to see the same frame in a new palette.',
+    'box-field': 'Drop in a photo or video. Watch numbered circles, diamonds or hexagons merge, or keep the original squares. Build a colour tape and compare the two filters on the same frame.',
     ww: 'A private tool that turns incoming messages and PDF documents into organised records. It connects the inbox, document parsing and a shared spreadsheet, reducing the repeated work of copying information between them.'
   };
   const articles = [...cards.querySelectorAll('article.card')];

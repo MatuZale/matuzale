@@ -49,7 +49,7 @@ predictive modelling. I build the software side: data pipelines, APIs and dashbo
 | Project | What it is | Stack |
 |---|---|---|
 | [**coldchain-mcp**](https://github.com/MatuZale/coldchain-mcp) | MCP server that lets AI assistants analyse cold-chain sensor data locally. Published on PyPI | Python |
-| [**Box Field Studio**](https://matuzale.github.io/box-field-studio/) | Compare fixed and merging numbered cells on photos and videos, with editable five-colour palettes ([source](https://github.com/MatuZale/box-field-studio)) | JavaScript · Canvas |
+| [**Box Field Studio**](https://matuzale.github.io/box-field-studio/) | Filter photos and videos with four cell shapes and custom tapes of 1–12 colours ([source](https://github.com/MatuZale/box-field-studio)) | JavaScript · Canvas |
 | [**Strange attractors & fractals**](https://github.com/MatuZale/color_recursive_maps) | Chaotic maps rendered as neon density plots and 1080p60 videos ([Instagram](https://www.instagram.com/mathuzaleh/)) | Python · Numba |
 | [**Personal Finance Analyzer**](https://github.com/MatuZale/personal-finance-analyzer) | Cleans Polish bank CSV exports, categorises spending, charts it in a CLI and an app | Python · Streamlit |
 | [**N-body simulator**](https://github.com/MatuZale/Projekt-n-bodies) | 3D gravity with a symplectic integrator and energy tracking | C++20 · OpenGL |
