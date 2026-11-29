@@ -30,7 +30,8 @@
     ['ORBITALS', 'Hydrogen orbital atlas', 'orbitals', 'T-120', 'WAVEFUNCTION ATLAS'],
     ['PHYSICS LAB', 'Interactive physics demos', 'physics', 'T-120', 'INTERACTIVE SCIENCE'],
     ['QUANTUM', 'Quantum research code', 'quantum', 'T-120', 'RESEARCH ARCHIVE'],
-    ['WW', 'Document workflow automation', 'ww', 'T-120', 'DOCUMENT FLOW']
+    ['WW', 'Document workflow automation', 'ww', 'T-120', 'DOCUMENT FLOW'],
+    ['BOX FIELD STUDIO', 'Image and video filters', 'box-field', 'T-120', 'FIXED / MERGED CELLS']
   ];
   const summaries = {
     bentos: 'A water-quality platform for the Gulf of Gdańsk, bringing together sensors, satellite observations and predictive models. I build the software that turns these different sources into data people can explore.',
@@ -45,6 +46,7 @@
     orbitals: 'An interactive atlas of 30 hydrogen orbitals for n = 1–4, written in C++17 with GLFW and OpenGL. Monte Carlo sampling turns probability density into clouds of points that you can rotate and explore.',
     physics: 'Browser demos made for public science events: a small quantum lab and a genetic algorithm tackling the travelling-salesman problem. Visitors can explore abstract ideas through experiments and changing visual results.',
     quantum: 'Two research tools from my PhD: an SDP test for decomposable positive maps and a Young–Yamanouchi basis generator. They turn parts of quantum-information theory into calculations that can be reproduced.',
+    'box-field': 'Drop in a photo or video and compare two grids. One keeps each numbered box in its own cell. The other joins neighbouring cells into larger blocks. Switch a five-colour tape to see the same frame in a new palette.',
     ww: 'A private tool that turns incoming messages and PDF documents into organised records. It connects the inbox, document parsing and a shared spreadsheet, reducing the repeated work of copying information between them.'
   };
   const articles = [...cards.querySelectorAll('article.card')];

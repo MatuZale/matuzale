@@ -307,3 +307,42 @@
 .tape-showcase__front:has(> .tape-cover--physics) { --edge-stock: #f1dc9f; }
 .tape-showcase__front:has(> .tape-cover--quantum) { --edge-stock: #e9e4e6; }
 .tape-showcase__front:has(> .tape-cover--spacewar) { --edge-stock: #171b2c; }
+
+/* Box Field Studio: a merged-cell Clifford print above the cassette transport. */
+.project-tape--box-field {
+  --case: #292630;
+  --case-ink: #fbefdc;
+  --label: #25222b;
+  --ink: #ffe5c0;
+}
+.project-tape--box-field .project-tape__label {
+  border-top: 3px solid #ee7848;
+  background: var(--label);
+}
+.project-tape--box-field .project-tape__bands {
+  background: linear-gradient(110deg, #f4b72e 0 20%, #ee7848 20% 40%, #df5172 40% 60%, #ab63bb 60% 80%, #6e9aff 80%);
+}
+.project-tape--box-field .project-tape__category { color: #f1b89a; }
+
+.tape-cover.tape-cover--box-field {
+  --sleeve-paper: #18171d;
+  --sleeve-ink: #fcf0d9;
+}
+.tape-showcase__front:has(> .tape-cover--box-field) { --edge-stock: #25222b; }
+.tape-cover--box-field .tape-cover__art {
+  inset: 0;
+  background: url('../assets/tape-box-field.webp') center / 100% 100% no-repeat;
+}
+.tape-cover--box-field .tape-cover__art::before,
+.tape-cover--box-field .tape-cover__art::after { content: none; }
+.tape-cover--box-field .tape-cover__brand { width: 72%; }
+.tape-cover--box-field .tape-cover__title {
+  max-width: 150px;
+  font-size: 24px;
+  line-height: .9;
+}
+.tape-cover--box-field .tape-cover__subtitle {
+  color: #f2a47e;
+  margin-top: 4px;
+}
+.tape-cover--box-field .tape-cover__foot { border-color: #c5b7a6; }

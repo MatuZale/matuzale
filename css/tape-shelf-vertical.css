@@ -128,6 +128,13 @@
   .tape-shelf.is-compact .project-tape__category { display: none; }
   .tape-shelf.is-compact .project-tape__label { justify-content: center; }
 }
+/* Keep the extra AV cassette and its open sleeve on a 1024px shelf. */
+@media (min-width: 1024px) and (max-width: 1080px) {
+  .tape-shelf__stacks:has(> .project-tape--spacewar) {
+    padding-inline: 14px;
+    column-gap: 1.5px;
+  }
+}
 /* A scrollable row must start at its first cassette; centring an overflowing
    flex row can strand the first few spines beyond the scroll origin. */
 @media (max-width: 1023px) {

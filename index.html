@@ -303,7 +303,7 @@
                   <span class="tape-player__status"><span data-i18n="tapes.nowPlaying">NOW PLAYING / PROJECT ARCHIVE</span><span data-i18n="tapes.nowGame" hidden>NOW PLAYING / SPACEWAR!</span><span data-i18n="tapes.noSignal" hidden>NO SIGNAL / SELECT A TAPE</span></span>
                   <div class="tape-tuner">
                     <label for="tape-tuner" data-i18n="tapes.tuner">CHANNEL</label>
-                    <div class="tape-tuner__dial"><span class="tape-tuner__face" aria-hidden="true"></span><input id="tape-tuner" type="range" min="0" max="13" step="1" value="0" aria-label="Select a cassette" title="Drag or use arrow keys to select a cassette" data-i18n-attr="aria-label:tapes.tunerLabel;title:tapes.tunerHint" /></div>
+                    <div class="tape-tuner__dial"><span class="tape-tuner__face" aria-hidden="true"></span><input id="tape-tuner" type="range" min="0" max="14" step="1" value="0" aria-label="Select a cassette" title="Drag or use arrow keys to select a cassette" data-i18n-attr="aria-label:tapes.tunerLabel;title:tapes.tunerHint" /></div>
                     <span class="tape-tuner__value" aria-hidden="true">CH --</span>
                   </div>
                   <div class="tape-player__volume-slot" aria-hidden="true"></div>
@@ -550,6 +550,21 @@
                 <h3 data-i18n="ww.title">WW · Document workflow</h3>
                 <p data-i18n="ww.text">A private tool that turns incoming messages and PDF documents into organised records. It connects the inbox, document parsing and a shared spreadsheet, reducing the repeated work of copying information between them.</p>
                 <p class="tape-detail" data-i18n="ww.detail">A small web panel brings together processing controls and recent activity. The project stays private; this is a general view of the workflow.</p>
+              </div>
+            </article>
+          </div>
+          <div class="project-slot reveal" data-holo>
+            <article class="card card--m card--holo" data-tape="box-field">
+              <div class="card__body">
+                <span data-i18n="boxField.badge" class="badge">Creative tool · Canvas</span>
+                <h3>Box Field Studio</h3>
+                <p data-i18n="boxField.text">Turn a photo or video into a grid of numbered colour cells. Compare fixed cells with blocks that merge as the picture changes.</p>
+                <p class="tape-detail" data-i18n="boxField.detail">Edit five palette colours, adjust the grid and export a frame. The local edition also exports MP4.</p>
+                <div class="card__links">
+                  <a data-i18n="boxField.live" href="https://matuzale.github.io/box-field-studio/" target="_blank" rel="noopener">Open Studio ↗</a>
+                  <a data-i18n="common.code" href="https://github.com/MatuZale/box-field-studio" target="_blank" rel="noopener">Code ↗</a>
+                </div>
+                <figure class="tape-preview"><img src="assets/box-field-clifford.webp" loading="lazy" width="987" height="555" alt="Clifford attractor rendered as numbered pink, orange and violet cells of different sizes" data-i18n-attr="alt:boxField.alt" /><figcaption data-i18n="boxField.caption">Clifford attractor · merged cells</figcaption></figure>
               </div>
             </article>
           </div>
