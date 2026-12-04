@@ -4,7 +4,7 @@
 
 export const PL = {
   "meta.title": "Tomasz Młynik, PhD · Dane i oprogramowanie",
-  "meta.description": "Tomasz Młynik, doktor fizyki. Badacz informacji kwantowej, który został inżynierem danych i oprogramowania: Python, pipeline'y danych, dashboardy i otwarty monitoring środowiska (BENTOS).",
+  "meta.description": "Tomasz Młynik, doktor fizyki. Badacz informacji kwantowej, który został inżynierem danych i oprogramowania: Python, pipeline'y danych, dashboardy i monitoring środowiska (BENTOS).",
 
   "skip": "Przejdź do treści",
   "nav.label": "Główne",
@@ -20,7 +20,7 @@ export const PL = {
   "backtop": "Przewiń na początek",
 
   "hero.eyebrow": "Lead Software Engineer · <a href=\"https://embeddedsystems.do/\" target=\"_blank\" rel=\"noopener\">EmbeddedSystems.do ↗</a> · Gdańsk",
-  "hero.lead": "Fizyk i <strong>inżynier danych i oprogramowania</strong>. Tworzę narzędzia, które pomagają korzystać ze złożonych danych — od badań kwantowych po otwartą boję pomiarową na Bałtyku.",
+  "hero.lead": "Fizyk i <strong>inżynier danych i oprogramowania</strong>. Tworzę narzędzia, które pomagają korzystać ze złożonych danych — od badań kwantowych po boję do pomiaru jakości wody na Bałtyku.",
   "hero.cta.contact": "Napisz do mnie",
   "hero.cta.work": "Odkryj moje projekty",
   "hero.statsLabel": "Najważniejsze",
@@ -132,7 +132,7 @@ export const PL = {
   "outreach.detail": "Laboratorium obejmuje podwójną szczelinę, efekt fotoelektryczny, stałą Plancka z diod LED i wymianę klucza BB84. HTML i JavaScript pozwalają samodzielnie eksperymentować.",
   "phd.detail": "Kod w MATLAB-ie i Sage do badań splątania, teleportacji i symetrycznych kanałów kwantowych. Ilustracja pokazuje strukturę diagramów Younga stojącą za konstrukcją bazy.",
   "common.code": "Kod ↗",
-  "bentosCard.badge": "Open source · W rozwoju",
+  "bentosCard.badge": "W rozwoju",
   "bentosCard.title": "BENTOS: boja badająca jakość wody w Zatoce Gdańskiej",
   "bentosCard.text": "Rozwijany system, który łączy czujniki in situ, dane satelitarne i modele predykcyjne w publicznej platformie jakości wody dla Zatoki Gdańskiej. Odpowiadam za stronę software'ową: pipeline'y danych i dashboardy.",
   "bentosCard.story": "Przeczytaj historię →",
@@ -164,7 +164,7 @@ export const PL = {
   "bentos.title": "Morze danych<span class=\"end-dot\">.</span><br /><em>Wyraźniejszy obraz<span class=\"end-dot\">.</span></em>",
   "bentos.intro": "Co dzieje się pod powierzchnią? Budujemy narzędzia, żeby się tego dowiedzieć.",
   "bentos.p1": "BENTOS łączy czujniki jakości wody in situ, obserwacje satelitarne i modele predykcyjne, żeby pomóc zrozumieć Zatokę Gdańską: od codziennych warunków po zagrożenia, takie jak zakwity sinic.",
-  "bentos.p2": "Rozwijany przez <a href=\"https://embeddedsystems.do/\" target=\"_blank\" rel=\"noopener\">EmbeddedSystems.do</a> razem z <a href=\"https://www.iopan.pl/\" target=\"_blank\" rel=\"noopener\">Instytutem Oceanologii Polskiej Akademii Nauk</a>. Oparty na otwartych danych, otwartym kodzie i otwartym sprzęcie.",
+  "bentos.p2": "Rozwijany przez <a href=\"https://embeddedsystems.do/\" target=\"_blank\" rel=\"noopener\">EmbeddedSystems.do</a> razem z <a href=\"https://www.iopan.pl/\" target=\"_blank\" rel=\"noopener\">Instytutem Oceanologii Polskiej Akademii Nauk</a>.",
   "bentos.roleLabel": "Mój wkład",
   "bentos.role": "Pipeline'y danych, API i dashboardy.<br /><strong>Zamieniam dane naukowe w coś, z czego ludzie mogą korzystać.</strong>",
   "bentos.explore": "Otwórz dashboard ↗",
@@ -180,7 +180,6 @@ export const PL = {
   "bentos.dashTitle": "Dashboard SatBałtyk",
   "bentos.dashText": "Pipeline w Pythonie zamienia gigabajtowe eksporty GeoTIFF w lekkie warstwy mapy. Aplikacja w React pozwala je przeglądać: odtwarzanie w czasie, porównywanie warstw i wykresy dla wybranych punktów.",
   "bentos.tags": "Technologie dashboardu",
-  "bentos.source": "Zobacz kod na GitHubie ↗",
   "bentos.note": "Publiczne demo korzysta z warstw satelitarnych i modelowych. Znaczniki boi są symulowanymi zaślepkami.",
   "bentos.feedLabel": "Jak wyglądają dane",
   "bentos.feedTitle": "Jedna próbka, sześć odczytów",

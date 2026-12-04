@@ -5,7 +5,7 @@
 **PhD in Physics · Lead Software Engineer · Gdańsk, Poland**
 
 Physicist turned data & software engineer. I turn messy scientific and sensor data into pipelines,
-dashboards and tools people actually use, from quantum-information theory to an open-source buoy
+dashboards and tools people actually use, from quantum-information theory to a water-quality buoy
 for the Baltic Sea.
 
 [![Portfolio](https://img.shields.io/badge/portfolio-matuzale.github.io-ff5ecb?style=for-the-badge)](https://matuzale.github.io/matuzale/)
@@ -36,12 +36,11 @@ turn abstract questions into results anyone can reproduce.
 
 ## 🌊 Featured: BENTOS
 
-An open-source water-quality platform for the Gulf of Gdańsk, developed by EmbeddedSystems.do with the
+A water-quality platform in development for the Gulf of Gdańsk, built by EmbeddedSystems.do with the
 [Institute of Oceanology, PAS](https://www.iopan.pl/). It brings together in-situ sensors, satellite observations and
 predictive modelling. I build the software side: data pipelines, APIs and dashboards.
 
 **[Explore the dashboard demo ↗](https://embeddedsystems-do.github.io/bentos-satbaltyk-dashboard/)** ·
-[Source ↗](https://github.com/embeddedsystems-do/bentos-satbaltyk-dashboard) ·
 [bentos.info ↗](https://www.bentos.info/)
 
 ## 🛠️ Selected projects
