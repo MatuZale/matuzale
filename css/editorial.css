@@ -105,7 +105,7 @@
 #skills { background: linear-gradient(to bottom, var(--bg), transparent 18%, transparent 76%, var(--bg)), radial-gradient(ellipse at 85% 40%, color-mix(in srgb, var(--accent-2) 7%, transparent), transparent 58%), var(--bg); }
 #projects .section__lead { margin-bottom: 3rem; }
 .tape-seam { height: clamp(150px, 18vw, 240px); }
-.tape-seam--to-bentos { background: var(--bg); }
+.tape-seam--to-bentos { background: var(--bg); scroll-margin-top: 85px; }
 .tape-seam--from-bentos { background: #00093d; }
 .tape-seam--to-bentos::before, .tape-seam--from-bentos::before {
   content: ""; position: absolute; inset: -24px; filter: blur(16px);

@@ -5,6 +5,7 @@
     el, canvas: el.querySelector('canvas'), index, visible: false, pointer: null,
     influence: { x: .5, y: .5, strength: 0 },
     transition: el.classList.contains('tape-seam--to-bentos') ? 'to' : el.classList.contains('tape-seam--from-bentos') ? 'from' : null,
+    ident: el.classList.contains('tape-seam--to-bentos') ? window.createBentosIdent?.() : null,
     width: 0, height: 0, scale: 0,
   })).filter(item => item.canvas && item.canvas.getContext('2d'));
   if (!seams.length) return;
@@ -13,7 +14,7 @@
   const fine = matchMedia('(any-hover: hover) and (any-pointer: fine)');
   const scheme = matchMedia('(prefers-color-scheme: dark)');
   const glyphs = ' .:-=+*#%@';
-  let frame = 0, pointer = null, elapsed = 0, lastTime = 0, lastPaint = 0;
+  let frame = 0, pointer = null, elapsed = 0, lastTime = 0, lastPaint = 0, swimming = false;
 
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
   const paused = () => document.hidden || document.documentElement.classList.contains('deck-open') || document.documentElement.classList.contains('is-tape-paused');
@@ -56,6 +57,8 @@
     const phase = item.index * 1.2 + (motion.matches ? 0 : elapsed * .00035);
     const bendAt = u => influence.strength * .055 * (1 + .4 * (.5 - influence.y)) * Math.exp(-Math.pow((u - influence.x) / .16, 2));
     const surface = u => .5 + .15 * Math.sin(u * 6.5 + phase) + .045 * Math.sin(u * 15 - phase * .7) + bendAt(u);
+    const visibleHeight = Math.min(innerHeight, rect.bottom) - Math.max(0, rect.top);
+    const ident = item.ident?.sample(elapsed, visibleHeight >= 32, width, height, motion.matches);
     if (item.transition) {
       // The wave itself is the boundary between the current theme and BENTOS blue.
       // The top and bottom edges are solid so neighbouring sections join exactly.
@@ -116,11 +119,22 @@
           const seaSide = item.transition === 'to' ? v >= first : v < first;
           ctx.fillStyle = a >= b ? (seaSide ? seaViolet : transitionViolet) : (seaSide ? seaLime : pageLime);
         } else ctx.fillStyle = a >= b ? violet : cyan;
-        ctx.globalAlpha = .23 + value * .57;
+        // Leave the printed wave visible around the swimmer and soften it behind the body.
+        let quiet = 0;
+        if (ident) {
+          const dx = (x + .5) * cellW - ident.centre.x;
+          const dy = (y + .5) * cellH - ident.centre.y;
+          const along = (dx * ident.centre.tx + dy * ident.centre.ty) / (ident.length * .70);
+          const across = (dy * ident.centre.tx - dx * ident.centre.ty) / (ident.length * .29);
+          quiet = Math.max(0, 1 - along ** 2 - across ** 2) * ident.opacity;
+        }
+        ctx.globalAlpha = (.23 + value * .57) * (1 - quiet * .78);
         ctx.fillText(glyph, (x + .5) * cellW, (y + .5) * cellH);
       }
     }
     ctx.globalAlpha = 1;
+    if (ident) item.ident.draw(ctx, ident, width, height, surface, darkPage);
+    return !!ident;
   }
 
   function paint(time) {
@@ -128,9 +142,15 @@
     if (paused()) { lastTime = 0; return; }
     if (!motion.matches && lastTime) elapsed += Math.min(time - lastTime, 80);
     lastTime = time;
-    if (!motion.matches && lastPaint && time - lastPaint < 55) { if (seams.some(item => item.visible)) schedule(); return; }
+    if (!motion.matches && lastPaint && time - lastPaint < (swimming ? 32 : 55)) {
+      if (seams.some(item => item.visible)) schedule();
+      return;
+    }
     lastPaint = time;
-    seams.forEach(item => { if (item.visible) draw(item); });
+    swimming = false;
+    for (const item of seams) {
+      if (item.visible && draw(item)) swimming = true;
+    }
     if (!motion.matches && seams.some(item => item.visible)) schedule();
   }
   function schedule() { if (!frame && !paused()) frame = requestAnimationFrame(paint); }
@@ -140,7 +160,11 @@
       for (const entry of entries) {
         const item = seams.find(seam => seam.el === entry.target);
         item.visible = entry.isIntersecting;
-        if (!item.visible) { item.pointer = null; item.influence.strength = 0; }
+        if (!item.visible) {
+          item.pointer = null;
+          item.influence.strength = 0;
+          item.ident?.reset();
+        }
       }
       schedule();
     }, { rootMargin: '100px 0px' });
