@@ -87,7 +87,7 @@ test('channel dial selects tapes with the keyboard and stays in sync with the sh
   const player = page.locator('#project-player');
   await expect(tuner).toHaveValue('0');
   await expect(tuner).toHaveAttribute('aria-valuetext', 'No cassette');
-  await expect(tuner).toHaveAttribute('max', '14');
+  await expect(tuner).toHaveAttribute('max', '15');
   await tuner.focus();
   await page.keyboard.press('ArrowRight');
   await expect(tuner).toBeFocused();
@@ -131,7 +131,7 @@ test('channel dial tracks the AV game tape and keeps focus after the game loads'
   await expect(tuner).toHaveValue('4');
   await page.locator('[data-av]').evaluate(el => el.click());
   await expect(page.locator('html')).toHaveClass(/is-crt/);
-  await expect(tuner).toHaveAttribute('max', '15');
+  await expect(tuner).toHaveAttribute('max', '16');
   await expect(tuner).toHaveValue('5');
   await expect(tuner).toHaveAttribute('aria-valuetext', 'Channel 05: ATTRACTORS');
   await tuner.focus();
@@ -143,7 +143,7 @@ test('channel dial tracks the AV game tape and keeps focus after the game loads'
   await expect(tuner).toBeFocused();
   await page.locator('[data-av]').evaluate(el => el.click());
   await expect(page.locator('html')).not.toHaveClass(/is-crt/);
-  await expect(tuner).toHaveAttribute('max', '14');
+  await expect(tuner).toHaveAttribute('max', '15');
   await expect(tuner).toHaveValue('0');
   await expect(tuner).toHaveAttribute('aria-valuetext', 'No cassette');
   await expect(screen.locator('.tape-static')).toBeVisible();
@@ -153,7 +153,7 @@ test('selecting and changing tapes plays projects on the TV', async ({ page }) =
   await page.goto('/?lang=pl');
   const shelf = page.locator('#project-shelf');
   const player = page.locator('#project-player');
-  await expect(shelf.locator('button')).toHaveCount(14);
+  await expect(shelf.locator('button')).toHaveCount(15);
   await expect(shelf.locator('button').last()).toHaveId('art');
   const kodlab = shelf.getByRole('button', { name: /^Kodlab:/ });
   await kodlab.click();
@@ -349,7 +349,7 @@ test('all projects fit the TV at phone sizes in both languages', async ({ page }
           return { clipped, overflow: screen.scrollHeight > screen.clientHeight || screen.scrollWidth > screen.clientWidth };
         });
       });
-      expect(results).toHaveLength(14);
+      expect(results).toHaveLength(15);
       expect(results.filter(result => result.clipped || result.overflow)).toEqual([]);
     }
   }
@@ -588,7 +588,7 @@ test('all tape sleeves share one size and T-120 format', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?lang=en');
   const shelf = page.locator('#project-shelf');
-  await expect(shelf.locator('button')).toHaveCount(14);
+  await expect(shelf.locator('button')).toHaveCount(15);
   for (const width of [375, 800, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     const result = await shelf.locator('button').evaluateAll(buttons => {

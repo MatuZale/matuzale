@@ -234,7 +234,7 @@ for (const width of [375, 760, 800, 1023]) {
     await expect(tape).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('#tape-player-screen')).toHaveAttribute('data-project', 'agent');
     await expect(shelf.locator('.tape-shelf__showcase')).toBeHidden();
-    await expect(shelf.locator('.project-tape')).toHaveCount(14);
+    await expect(shelf.locator('.project-tape')).toHaveCount(15);
     expect(Math.abs(await page.evaluate(() => scrollY) - scrollBefore)).toBeLessThanOrEqual(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
     // The start of a centred overflowing row can be unreachable at scrollLeft=0.

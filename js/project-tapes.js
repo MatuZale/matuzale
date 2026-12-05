@@ -31,7 +31,8 @@
     ['PHYSICS LAB', 'Interactive physics demos', 'physics', 'T-120', 'INTERACTIVE SCIENCE'],
     ['QUANTUM', 'Quantum research code', 'quantum', 'T-120', 'RESEARCH ARCHIVE'],
     ['WW', 'Document workflow automation', 'ww', 'T-120', 'DOCUMENT FLOW'],
-    ['BOX FIELD STUDIO', 'Image and video filters', 'box-field', 'T-120', 'FIXED / MERGED CELLS']
+    ['BOX FIELD STUDIO', 'Image and video filters', 'box-field', 'T-120', 'FIXED / MERGED CELLS'],
+    ['NORI LAGUNA', 'Evolution on Raspberry Pi', 'nori', 'T-120', 'EVOLVING AQUARIUM']
   ];
   const summaries = {
     bentos: 'A water-quality platform for the Gulf of Gdańsk, bringing together sensors, satellite observations and predictive models. I build the software that turns these different sources into data people can explore.',
@@ -47,6 +48,7 @@
     physics: 'Browser demos made for public science events: a small quantum lab and a genetic algorithm tackling the travelling-salesman problem. Visitors can explore abstract ideas through experiments and changing visual results.',
     quantum: 'Two research tools from my PhD: an SDP test for decomposable positive maps and a Young–Yamanouchi basis generator. They turn parts of quantum-information theory into calculations that can be reproduced.',
     'box-field': 'Drop in a photo or video. Watch numbered circles, diamonds or hexagons merge, or keep the original squares. Build a colour tape and compare the two filters on the same frame.',
+    nori: 'Each fish swims, spends energy and follows its own neural network. Offspring inherit traits and connection weights from both parents, with mutations that can change the network over generations.',
     ww: 'A private tool that turns incoming messages and PDF documents into organised records. It connects the inbox, document parsing and a shared spreadsheet, reducing the repeated work of copying information between them.'
   };
   const articles = [...cards.querySelectorAll('article.card')];

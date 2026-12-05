@@ -346,3 +346,35 @@
   margin-top: 4px;
 }
 .tape-cover--box-field .tape-cover__foot { border-color: #c5b7a6; }
+
+.project-tape--nori {
+  --case: #0c2836;
+  --case-ink: #e7f3dd;
+  --label: #143746;
+  --ink: #e7f3dd;
+}
+.project-tape--nori .project-tape__label {
+  border-top: 3px solid #8cc9c1;
+  background: var(--label);
+}
+.project-tape--nori .project-tape__category { color: #b7ddd5; }
+.project-tape--nori .project-tape__bands {
+  background: linear-gradient(110deg, #edb974 0 20%, #8cc9c1 20% 42%, #4d909f 42% 65%, #31566a 65% 82%, #74669a 82%);
+}
+
+.tape-cover.tape-cover--nori {
+  --sleeve-paper: #0d2330;
+  --sleeve-ink: #edf2db;
+}
+.tape-showcase__front:has(> .tape-cover--nori) { --edge-stock: #163849; }
+.tape-cover--nori .tape-cover__brand,
+.tape-cover--nori .tape-cover__foot { border-color: #689ea0; }
+.tape-cover--nori .tape-cover__title { font-size: 25px; }
+.tape-cover--nori .tape-cover__subtitle { color: #b7ddd5; }
+.tape-cover--nori .tape-cover__art {
+  inset: 43% 0 12%;
+  border-block: 1px solid #689ea0;
+  background: #102637 url('../assets/nori-laguna.webp') center / cover no-repeat;
+}
+.tape-cover--nori .tape-cover__art::before,
+.tape-cover--nori .tape-cover__art::after { content: none; }
