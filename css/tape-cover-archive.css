@@ -348,33 +348,95 @@
 .tape-cover--box-field .tape-cover__foot { border-color: #c5b7a6; }
 
 .project-tape--nori {
-  --case: #0c2836;
-  --case-ink: #e7f3dd;
-  --label: #143746;
-  --ink: #e7f3dd;
+  --case: #12282c;
+  --case-ink: #f2e3b8;
+  --label: #e8d6a5;
+  --ink: #20302e;
+  --stripe: #ec895f;
 }
 .project-tape--nori .project-tape__label {
-  border-top: 3px solid #8cc9c1;
-  background: var(--label);
+  border-block: 4px solid #b95d48;
+  background: linear-gradient(90deg, #ae8a5929, transparent 24%, #fff8df28 92%), var(--label);
 }
-.project-tape--nori .project-tape__category { color: #b7ddd5; }
+.project-tape--nori .project-tape__category { color: #2f4d45; }
 .project-tape--nori .project-tape__bands {
-  background: linear-gradient(110deg, #edb974 0 20%, #8cc9c1 20% 42%, #4d909f 42% 65%, #31566a 65% 82%, #74669a 82%);
+  background: linear-gradient(108deg, #eab570 0 22%, #bd6650 22% 43%, #a3885e 43% 64%, #457b73 64% 83%, #394c67 83%);
 }
+.project-tape--nori .project-tape__format { color: #f0dfb6; }
 
 .tape-cover.tape-cover--nori {
-  --sleeve-paper: #0d2330;
-  --sleeve-ink: #edf2db;
+  --sleeve-paper: #101f2c;
+  --sleeve-ink: #fae7b6;
+  --nori-paper: #e8d6a5;
+  padding: 14px 14px 10px;
 }
-.tape-showcase__front:has(> .tape-cover--nori) { --edge-stock: #163849; }
-.tape-cover--nori .tape-cover__brand,
-.tape-cover--nori .tape-cover__foot { border-color: #689ea0; }
-.tape-cover--nori .tape-cover__title { font-size: 25px; }
-.tape-cover--nori .tape-cover__subtitle { color: #b7ddd5; }
+.tape-showcase__front:has(> .tape-cover--nori) { --edge-stock: #172a30; }
+.tape-cover--nori .tape-cover__brand {
+  width: 100%;
+  padding: 0 0 5px;
+  border-color: #e6ca926b;
+  font: 800 9px/1 Arial, sans-serif;
+  letter-spacing: .12em;
+}
+.tape-cover--nori .tape-cover__title {
+  max-width: 5.2em;
+  margin-top: 8px;
+  color: #ffebba;
+  font-family: "Arial Black", Arial, sans-serif;
+  font-size: 31px;
+  line-height: .80;
+  letter-spacing: -.075em;
+  text-shadow: 0 2px 0 #231c24;
+}
+.tape-cover--nori .tape-cover__subtitle {
+  margin-top: 7px;
+  color: #f0a16b;
+  font-size: 7px;
+  letter-spacing: .13em;
+}
 .tape-cover--nori .tape-cover__art {
-  inset: 43% 0 12%;
-  border-block: 1px solid #689ea0;
-  background: #102637 url('../assets/nori-laguna.webp') center / cover no-repeat;
+  inset: 0;
+  background: #102637 url('../assets/tape-nori-cover.webp') center / cover no-repeat;
 }
-.tape-cover--nori .tape-cover__art::before,
-.tape-cover--nori .tape-cover__art::after { content: none; }
+.tape-cover--nori .tape-cover__art::before {
+  left: 13%;
+  top: 62%;
+  width: 49%;
+  aspect-ratio: 2.85;
+  background: url('../assets/tape-nori-shark.webp') center / contain no-repeat;
+  filter: brightness(1.32) saturate(1.12) drop-shadow(0 1px 1px #061828);
+}
+.tape-cover--nori .tape-cover__art::after {
+  inset: 0;
+  box-shadow: inset 0 0 0 1px #e6ca9266, inset 3px 0 4px #ffe4a524;
+}
+.tape-cover--nori .tape-cover__foot {
+  position: absolute;
+  inset: auto 0 0;
+  min-height: 28px;
+  padding: 8px 65px 6px 12px;
+  display: block;
+  border-top: 3px solid #bc654c;
+  background: linear-gradient(90deg, #8b64352e, transparent 45%), var(--nori-paper);
+  color: #25302b;
+  font-size: 7px;
+  letter-spacing: .04em;
+}
+.tape-cover--nori .tape-cover__format {
+  position: absolute;
+  z-index: 2;
+  right: 7px;
+  bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: #25302b;
+  white-space: nowrap;
+}
+.tape-cover--nori .tape-cover__format b {
+  padding: 2px 3px;
+  border: 1px solid currentColor;
+  font: 900 9px/1 Arial, sans-serif;
+  letter-spacing: -.07em;
+}

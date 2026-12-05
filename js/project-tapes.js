@@ -518,6 +518,9 @@
       if (style === 'orbitals') {
         cover.querySelector('.tape-cover__brand').textContent = 'HYDROGEN / VOL. 01';
         cover.querySelector('.tape-cover__foot').innerHTML = 'C++17 · OPENGL <b>VHS</b>';
+      } else if (style === 'nori') {
+        cover.querySelector('.tape-cover__brand').textContent = 'TM / HOME VIDEO';
+        cover.querySelector('.tape-cover__foot').textContent = 'AQUARIUM SERIES';
       }
       const sourceImage = ['art', 'quantum'].includes(style) && article.querySelector('.card__print img');
       if (sourceImage) {
