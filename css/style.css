@@ -5,8 +5,10 @@
   --surface: #ffffff;
   --surface-2: #f6f3ff;
   --text: #17152b;
-  --nav-shark: #20212a;
-  --nav-eye: #ee7848;
+  --nav-shark-slate: #625f80;
+  --nav-shark-red: #ac3d53;
+  --nav-shark-coral: #ae5944;
+  --nav-eye: #9c5c20;
   --muted: #5a5775;
   --line: rgba(23, 21, 43, 0.1);
   --accent: #c62860;
@@ -89,8 +91,10 @@
   --surface: #15132b;
   --surface-2: #1b1836;
   --text: #ece9ff;
-  --nav-shark: #f8eedd;
-  --nav-eye: #b14720;
+  --nav-shark-slate: #797896;
+  --nav-shark-red: #cf5364;
+  --nav-shark-coral: #e38f79;
+  --nav-eye: #eccc92;
   --muted: #a5a1c7;
   --line: rgba(236, 233, 255, 0.1);
   --accent: #ff799f;
@@ -163,8 +167,10 @@
     --surface: #15132b;
     --surface-2: #1b1836;
     --text: #ece9ff;
-    --nav-shark: #f8eedd;
-    --nav-eye: #b14720;
+    --nav-shark-slate: #797896;
+    --nav-shark-red: #cf5364;
+    --nav-shark-coral: #e38f79;
+    --nav-eye: #eccc92;
     --muted: #a5a1c7;
     --line: rgba(236, 233, 255, 0.1);
     --accent: #ff799f;
@@ -272,7 +278,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .nav__brand {
   display: inline-grid; place-items: center; flex: none; color: var(--text);
 }
-.nav__mark { display: block; color: var(--nav-shark); --mz-eye-ink: var(--nav-eye); }
+.nav__mark { display: block; }
+.nav__contours { filter: blur(.14px); }
 .nav__brand:hover { text-decoration: none; }
 .nav__links { display: flex; gap: clamp(0.8rem, 2vw, 1.8rem); }
 .nav__links a {
@@ -1395,7 +1402,14 @@ h2 em { font-style: normal; background: var(--grad); -webkit-background-clip: te
 
 /* ───────────────────────── Unlisted experiments ───────────────────────── */
 .nav__brand { position: relative; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-.nav__echo { opacity: 0; pointer-events: none; --mz-eye-ink: currentColor; }
+.nav__echo {
+  opacity: 0;
+  pointer-events: none;
+  --nav-shark-slate: currentColor;
+  --nav-shark-red: currentColor;
+  --nav-shark-coral: currentColor;
+  --nav-eye: currentColor;
+}
 .nav__brand.is-glitching { animation: signal-jitter var(--glitch-duration, .28s) steps(2, end); }
 .nav__brand.is-glitching .nav__echo--red { color: #ff5ecb; opacity: .85; animation: signal-red var(--glitch-duration, .28s) steps(2, end); }
 .nav__brand.is-glitching .nav__echo--blue { color: #ffbf35; opacity: .85; animation: signal-blue var(--glitch-duration, .28s) steps(2, end); }
