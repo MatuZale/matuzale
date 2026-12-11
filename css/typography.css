@@ -20,7 +20,10 @@
   --font-head: "IBM Plex Mono", ui-monospace, monospace;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
-.hero__title { font-size: clamp(3.5rem, 8vw, 7.6rem); letter-spacing: -.065em; }
+.hero__title { font-size: clamp(3.75rem, 8.2vw, 7.7rem); letter-spacing: -.065em; }
+@media (max-width: 760px) {
+  .hero__title { font-size: clamp(3.1rem, 16vw, min(9svh, 5.25rem)); }
+}
 /* A small echo of the angled VHS stripes in the About headline. */
 .hero__title .phd {
   color: #9b246c;

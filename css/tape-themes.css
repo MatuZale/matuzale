@@ -224,7 +224,7 @@
   }
 }
 .tape-shelf { background: var(--tape-shelf-bg); color: var(--tape-shelf-ink); }
-.tape-shelf__header span:last-child, .tape-shelf__footer { color: var(--tape-shelf-secondary); }
+.tape-shelf__footer { color: var(--tape-shelf-secondary); }
 .tape-shelf__stacks { background: var(--tape-shelf-interior); box-shadow: inset 0 8px 18px #0007, 0 8px 0 var(--tape-shelf-edge), 0 12px 0 #292122, 0 18px 18px #0006; }
 .project-tape--kodlab, .tape-cover--kodlab {
   --case: var(--tape-kodlab-case); --label: var(--tape-kodlab-label); --ink: var(--tape-kodlab-ink); --case-ink: var(--tape-kodlab-case-ink);

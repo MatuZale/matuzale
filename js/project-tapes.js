@@ -12,6 +12,9 @@
   const tuner = player.querySelector('#tape-tuner');
   const tunerFace = player.querySelector('.tape-tuner');
   const tunerValue = player.querySelector('.tape-tuner__value');
+  const shelfHint = shelf.querySelector('[data-i18n="tapes.shelfHint"]');
+  const watch = shelf.querySelector('.tape-shelf__watch');
+  const watchChannel = watch.querySelector('.tape-shelf__channel');
   const playingStatus = player.querySelector('[data-i18n="tapes.nowPlaying"]');
   const gameStatus = player.querySelector('[data-i18n="tapes.nowGame"]');
   const idleStatus = player.querySelector('[data-i18n="tapes.noSignal"]');
@@ -332,6 +335,9 @@
     tuner.value = String(position);
     const channel = selected?.dataset.tapeChannel || '--';
     tunerValue.textContent = `CH ${channel}`;
+    shelfHint.hidden = Boolean(selected);
+    watch.hidden = !selected;
+    watchChannel.textContent = tunerValue.textContent;
     tuner.setAttribute('aria-valuetext', selected
       ? `${document.documentElement.lang === 'pl' ? 'Kanał' : 'Channel'} ${channel}: ${selected.querySelector('.project-tape__name').textContent}`
       : (document.documentElement.lang === 'pl' ? 'Brak kasety' : 'No cassette'));

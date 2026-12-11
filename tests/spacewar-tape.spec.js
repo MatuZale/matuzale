@@ -152,7 +152,7 @@ test('the cabinet volume knob controls and remembers the game sound', async ({ p
   await expect(page.locator('#tape-tuner')).toBeFocused();
 });
 
-test('AV fits fifteen spines and an open cover at 1024px, then refits fourteen spines', async ({ page }) => {
+test('AV fits sixteen spines and an open cover at 1024px, then refits fifteen spines', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 900 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?lang=en');

@@ -57,11 +57,10 @@ function createBinaryAttractor(canvas, sin, cos) {
     canvas.width = Math.max(1, Math.round(width * dpr));
     canvas.height = Math.max(1, Math.round(height * dpr));
     ctx.setTransform(canvas.width / Math.max(1, width), 0, 0, canvas.height / Math.max(1, height), 0, 0);
-    const compact = matchMedia("(max-width: 800px)").matches;
-    x0 = width * (compact ? .5 : .70);
-    y0 = height * (compact ? .53 : .51);
-    unit = Math.min(width / (compact ? 4.55 : 7.75), height / 4.10);
-    pitch = Math.max(compact ? 10 : 14, Math.min(21, unit / 8.5));
+    x0 = width * .5;
+    y0 = height * .53;
+    unit = Math.min(width / 4.55, height / 4.10);
+    pitch = Math.max(10, Math.min(21, unit / 8.5));
     radius = Math.ceil(2.6 * unit / pitch) + 1;
     cols = radius * 2 + 1;
     normalize = (4096 * 72) / (seeds * seeds * visits) * (4 * unit / (45 * pitch)) ** 2;

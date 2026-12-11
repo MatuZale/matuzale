@@ -140,28 +140,40 @@
   <main id="main">
     <!-- ───────── HERO ───────── -->
     <section class="hero" id="top">
-      <canvas id="attractor" aria-hidden="true"></canvas>
-      <canvas class="hero__binary" aria-hidden="true"></canvas>
-      <div class="hero__shade" aria-hidden="true"></div>
       <div class="wrap hero__inner">
-        <p class="eyebrow reveal"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.eyebrow">Lead Software Engineer · <a href="https://embeddedsystems.do/" target="_blank" rel="noopener">EmbeddedSystems.do ↗</a> · Gdańsk, Poland</span></p>
-        <h1 class="hero__title reveal">
-          Tomasz<br />Młynik<span class="phd">, PhD</span>
-        </h1>
-        <p data-i18n="hero.lead" class="hero__lead reveal">
-          Physicist and <strong>data &amp; software engineer</strong>. I build tools that make complex data
-          useful, from quantum research to a water-quality buoy in the Baltic Sea.
-        </p>
-        <div class="hero__cta reveal">
-          <a data-i18n="hero.cta.work" class="btn btn--primary" href="#projects">Explore my work</a>
-          <a data-i18n="hero.cta.contact" class="btn btn--ghost" href="#contact">Get in touch</a>
+        <div class="hero__copy">
+          <p class="eyebrow reveal"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.eyebrow">Lead Software Engineer · <a href="https://embeddedsystems.do/" target="_blank" rel="noopener">EmbeddedSystems.do ↗</a> · Gdańsk, Poland</span></p>
+          <h1 class="hero__title reveal">
+            Tomasz<br />Młynik<span class="phd">, PhD</span>
+          </h1>
+          <p data-i18n="hero.lead" class="hero__lead reveal">
+            Physicist and <strong>data &amp; software engineer</strong>. I build tools that make complex data
+            useful, from quantum research to a water-quality buoy in the Baltic Sea.
+          </p>
+          <div class="hero__cta reveal">
+            <a data-i18n="hero.cta.work" class="btn btn--primary" href="#projects">Explore my work</a>
+            <a data-i18n="hero.cta.contact" class="btn btn--ghost" href="#contact">Get in touch</a>
+          </div>
         </div>
+        <figure class="hero__figure">
+          <div class="hero__scope" aria-hidden="true">
+            <canvas id="attractor"></canvas>
+            <canvas class="hero__binary"></canvas>
+            <noscript><img src="assets/attractor.jpg" width="900" height="900" alt="" /></noscript>
+          </div>
+          <figcaption class="hero__caption">
+            <a data-i18n="hero.hint" class="hero__hint" href="#art">Clifford attractor</a>
+            <span class="hero__readout">
+              <span class="hero__params">a <b data-param-a></b> b <b data-param-b></b></span>
+              <span class="hero__bits" aria-hidden="true">00 01 10 11</span>
+            </span>
+          </figcaption>
+        </figure>
         <ul data-i18n-attr="aria-label:hero.statsLabel" class="hero__stats reveal" aria-label="Highlights">
           <li><strong>PhD</strong><span data-i18n="hero.stat1">Physics, Univ. of Gdańsk, 2024</span></li>
           <li><strong>5</strong><span data-i18n="hero.stat2">papers &amp; preprints, 4 in quantum information</span></li>
           <li><strong>Python · SQL · AWS</strong><span data-i18n="hero.stat3">day-to-day toolbox</span></li>
         </ul>
-        <p data-i18n="hero.hint" class="hero__hint"><a href="#art">Clifford attractor</a> / a live mathematical study</p>
       </div>
     </section>
 
@@ -217,6 +229,7 @@
         <h2 data-i18n="skills.title" class="reveal">What I work with</h2>
         <div class="skills">
           <article class="skill reveal" data-spot>
+            <svg class="skill__signal" viewBox="0 0 76 24" stroke-width="3" aria-hidden="true"><path d="M2 22v-3m5 3v-6m5 6V12m5 10V8m5 14V3m5 19V5m5 17V11m5 11v-8m5 8v-5m5 5v-8m5 8v-13m5 13v-11m5 11v-7m5 7v-4m5 4v-2"/></svg>
             <h3 data-i18n="skills.h.data">Data &amp; Python</h3>
             <ul class="tags">
               <li>Python</li><li>NumPy</li><li>pandas</li><li>scikit-learn</li><li>Matplotlib</li>
@@ -224,6 +237,7 @@
             </ul>
           </article>
           <article class="skill reveal" data-spot>
+            <svg class="skill__signal" viewBox="0 0 76 24" aria-hidden="true"><path d="M2 12H15Q20 12 20 7T25 2H50Q55 2 55 7T60 12H72M12 12H29Q34 12 34 17T39 22H72M2 22H19Q24 22 24 17T29 12H41"/></svg>
             <h3 data-i18n="skills.h.cloud">Cloud &amp; data engineering</h3>
             <ul class="tags">
               <li>AWS S3</li><li>Lambda</li><li>Glue</li><li>Athena</li><li>DynamoDB</li>
@@ -231,12 +245,14 @@
             </ul>
           </article>
           <article class="skill reveal" data-spot>
+            <svg class="skill__signal" viewBox="0 0 76 24" aria-hidden="true"><path d="M2 20H12V5H24V20H37V5H42V20H49V5H54V20H67V5H73"/></svg>
             <h3 data-i18n="skills.h.web">Web &amp; front-end</h3>
             <ul class="tags">
               <li>React</li><li>TypeScript</li><li>Vite</li><li>Leaflet</li><li>HTML / CSS / JS</li><li>Recharts</li>
             </ul>
           </article>
           <article class="skill reveal" data-spot>
+            <svg class="skill__signal" viewBox="0 0 76 24" aria-hidden="true"><path d="M2 12C14 -18 29 42 39 12S63 42 73 12M2 12C12 42 29 -18 39 12S63 -18 73 12"/></svg>
             <h3 data-i18n="skills.h.science">Science &amp; maths</h3>
             <ul class="tags">
               <li data-i18n="skills.qi">Quantum information</li><li data-i18n="skills.sdp">Semidefinite programming (CVX)</li><li data-i18n="skills.rep">Representation theory</li>
@@ -245,6 +261,7 @@
           </article>
           <article class="skill skill--learning reveal" data-spot>
             <div class="skill__main">
+              <svg class="skill__signal" viewBox="0 0 76 24" aria-hidden="true"><path d="M3 4L12 12 3 20M18 4L27 12 18 20M36 21H53M60 21H72"/></svg>
               <h3 data-i18n="skills.h.learning">Currently learning</h3>
               <ul class="tags">
                 <li data-i18n="skills.cpp">C++ (OpenGL, numerics)</li><li>Zephyr RTOS</li><li>TanStack Query</li><li>GraphQL</li>
@@ -293,7 +310,14 @@
           Most of it lives on <a href="https://github.com/MatuZale" target="_blank" rel="noopener">GitHub</a>.</p>
 
         <div class="tape-shelf" id="project-shelf" aria-label="Project tapes" data-i18n-attr="aria-label:tapes.label" hidden>
-          <div class="tape-shelf__header"><span>TM / VIDEO LIBRARY</span><span data-i18n="tapes.shelfHint">PICK A TAPE TO EXPLORE <span aria-hidden="true">↘</span></span></div>
+          <div class="tape-shelf__header">
+            <span>TM / VIDEO LIBRARY</span>
+            <span data-i18n="tapes.shelfHint">PICK A TAPE TO EXPLORE <span aria-hidden="true">↘</span></span>
+            <a class="tape-shelf__watch" href="#project-player" hidden>
+              <b class="tape-shelf__channel"></b>
+              <span data-i18n="tapes.watch">VIEW ON TV <span aria-hidden="true">↓</span></span>
+            </a>
+          </div>
           <div class="tape-shelf__stacks"></div>
           <div class="tape-shelf__footer"><span>PERSONAL ARCHIVE · VOL. 01</span><span class="tape-shelf__format">VHS / HI-FI</span><span class="tape-shelf__scroll-hint" data-i18n="tapes.scrollHint">SCROLL TO BROWSE ↔</span></div>
         </div>
@@ -403,7 +427,7 @@
                 <h3 data-i18n="art.title">Strange attractors &amp; fractals</h3>
                 <p data-i18n="art.text">Chaotic maps sped up with Numba, rendered as density histograms in custom neon colormaps and
                   animated into 1080p60 videos. The background at the top of this page runs the same maths live in your browser.</p>
-                <p class="tape-detail" data-i18n="art.detail">The collection pairs thirty renders with their equations and parameters. Open a card, move the light across its foil and flip it to see the maths.</p>
+                <p class="tape-detail" data-i18n="art.detail">Each of the 36 cards pairs a render with its equations and parameters. Open a card, move the light across its foil and flip it to see the maths.</p>
                 <div class="card__links">
                   <a href="https://github.com/MatuZale/color_recursive_maps" target="_blank" rel="noopener" data-i18n="common.code">Code ↗</a>
                   <a href="https://www.instagram.com/mathuzaleh/" target="_blank" rel="noopener">Instagram ↗</a>
@@ -989,6 +1013,7 @@
             </a>
           </li>
         </ul>
+        <canvas class="contact__shark" aria-hidden="true"></canvas>
       </div>
     </section>
   </main>

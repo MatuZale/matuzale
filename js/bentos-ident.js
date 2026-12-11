@@ -69,8 +69,21 @@
         sweep: .061 * tip,
       };
     }).filter(Boolean);
-    return { fromNose: 1 - fromTail, cells };
+    return { fromNose: 1 - fromTail, width, cells };
   });
+
+  // Both swimmers use the same 918 glyphs. Load the longer swim only near Contact.
+  const contact = document.querySelector('.contact__shark');
+  if (contact && 'IntersectionObserver' in window) {
+    const near = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      near.disconnect();
+      import('./contact-shark.js')
+        .then(module => module.startSwim(contact, sections))
+        .catch(error => console.error(error));
+    }, { rootMargin: '400px' });
+    near.observe(contact);
+  }
 
   function makeRoute(width, height, {turn, reverse, drift}) {
     const length = turn ? clamp(width * .38, 124, 228) : clamp(width * .35, 136, 318);

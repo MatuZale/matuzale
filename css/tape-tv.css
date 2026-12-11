@@ -8,6 +8,7 @@
   overflow-anchor: none;
   transition: grid-template-rows 650ms cubic-bezier(.22,.7,.25,1), margin-top 650ms cubic-bezier(.22,.7,.25,1);
 }
+.tape-player:target { scroll-margin-top: 0; }
 .tape-player.is-expanded { grid-template-rows: 1fr; margin-top: clamp(1.75rem, 4vw, 3rem); }
 /* The archive opens like a shallow compartment; release the clip after it settles so the TV's shadow survives. */
 .tape-player__reveal { min-height: 0; overflow: hidden; }

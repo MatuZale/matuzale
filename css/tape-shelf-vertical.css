@@ -128,11 +128,20 @@
   .tape-shelf.is-compact .project-tape__category { display: none; }
   .tape-shelf.is-compact .project-tape__label { justify-content: center; }
 }
-/* Keep the extra AV cassette and its open sleeve on a 1024px shelf. */
-@media (min-width: 1024px) and (max-width: 1080px) {
-  .tape-shelf__stacks:has(> .project-tape--spacewar) {
+/* Leave the spines at least 42px wide beside the open sleeve. In AV the
+   sixteenth tape borrows space from both gutters before they widen again. */
+@media (min-width: 1024px) and (max-width: 1140px) {
+  .tape-shelf__stacks {
     padding-inline: 14px;
     column-gap: 1.5px;
+  }
+  .tape-shelf:has(.project-tape--spacewar) {
+    --shelf-gutter: calc(10px + (100vw - 1024px) / 5);
+    padding-inline: min(2.4vw, var(--shelf-gutter));
+  }
+  .tape-shelf__stacks:has(> .project-tape--spacewar) {
+    padding-inline: min(22px, var(--shelf-gutter));
+    column-gap: 1px;
   }
 }
 /* A scrollable row must start at its first cassette; centring an overflowing

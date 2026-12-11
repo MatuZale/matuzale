@@ -24,6 +24,32 @@ test('tape pause holds and resumes the attractor, wave and animated buoy', async
   await expect.poll(() => seam.evaluate(el => el.toDataURL()), { timeout: 5000 }).not.toBe(wave);
 });
 
+test('the contact shark glides, freezes in place and respects reduced motion', async ({ page }) => {
+  await page.goto('/?lang=pl#contact');
+  const shark = page.locator('.contact__shark.is-ready');
+  await expect(shark).toBeInViewport();
+  const picture = () => shark.evaluate(el => el.toDataURL());
+  const start = await picture();
+  await expect.poll(picture).not.toBe(start);
+  const pause = page.locator('[data-tape-action="pause"]');
+  await pause.click();
+  const frozen = await picture();
+  await page.waitForTimeout(300);
+  expect(await picture()).toBe(frozen);
+  await pause.click();
+  await expect.poll(picture).not.toBe(frozen);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await shark.scrollIntoViewIfNeeded();
+  await expect.poll(() => shark.evaluate(el => el.clientWidth < 390 &&
+    el.width === Math.round(el.clientWidth * Math.min(2, devicePixelRatio)))).toBe(true);
+  const still = await picture();
+  await page.waitForTimeout(350);
+  expect(await picture()).toBe(still);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect.poll(picture).not.toBe(still);
+});
+
 test('tape pause holds the footer game without overriding its own pause', async ({ page }) => {
   await page.goto('/');
   const gamePause = page.locator('#game-toggle');

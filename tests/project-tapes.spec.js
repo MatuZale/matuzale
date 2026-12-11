@@ -329,6 +329,36 @@ test('selecting a tape does not move the page', async ({ page }) => {
   await expect(page.locator('#project-player')).toBeVisible();
 });
 
+test('the shelf offers a link to the current channel without moving the tapes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?lang=pl');
+  await page.locator('.hero a[href="#projects"]').click();
+  const watch = page.locator('.tape-shelf__watch');
+  const hint = page.locator('[data-i18n="tapes.shelfHint"]');
+  const stacks = page.locator('.tape-shelf__stacks');
+  const player = page.locator('#project-player');
+  await expect(watch).toBeHidden();
+  await expect(hint).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const top = (await stacks.boundingBox()).y;
+  await page.locator('.project-tape--kodlab').click();
+  await expect(hint).toBeHidden();
+  await expect(watch).toBeInViewport();
+  await expect(watch).toContainText('CH 02 POKAŻ NA TV');
+  expect((await stacks.boundingBox()).y).toBeCloseTo(top, 0);
+  await watch.click();
+  await expect(player).toBeFocused();
+  await expect(page.locator('#tape-player-title')).toBeInViewport();
+  await page.locator('[data-channel="en"]').click();
+  await page.locator('#art').evaluate(el => el.click());
+  await expect(watch).toContainText('CH 05 VIEW ON TV');
+  await expect(player.locator('.tape-detail')).toContainText('36 cards');
+  await player.locator('.tape-player__close').evaluate(el => el.click());
+  await expect(watch).toBeHidden();
+  await expect(hint).toBeVisible();
+});
+
 test('all projects fit the TV at phone sizes in both languages', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [320, 375]) {

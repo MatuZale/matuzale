@@ -531,6 +531,9 @@ document.getElementById("year").textContent = new Date().getFullYear();
   if (!canvas) return;
   const hero = document.getElementById("top");
   const binaryCanvas = hero.querySelector(".hero__binary");
+  const scope = hero.querySelector(".hero__scope");
+  const paramA = hero.querySelector("[data-param-a]");
+  const paramB = hero.querySelector("[data-param-b]");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -563,6 +566,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
     light: [[0,251,250,255],[.15,222,208,252],[.4,165,115,238],[.65,214,36,159],[.85,112,20,124],[1,34,10,66]],
   };
   let W, H, density, img, pixels, scale, cx, cy;
+  let a, b;
   let dirty = true, warmup = 0, visible = true, raf = 0, resizeTimer = 0;
   let mx = .5, my = .5, tx = .5, ty = .5;
   // The parameters drift on their own clock, so a hidden tab never makes them jump, and the clock can
@@ -583,8 +587,9 @@ document.getElementById("year").textContent = new Date().getFullYear();
       schedule();
       return;
     }
-    const rect = hero.getBoundingClientRect();
-    const k = Math.min(1, 900 / Math.max(1, rect.width, rect.height));
+    const rect = scope.getBoundingClientRect();
+    // Supersample the small plot while keeping the original 900 px cap.
+    const k = Math.min(2, 900 / Math.max(1, rect.width, rect.height));
     const width = Math.max(2, Math.round(rect.width * k)), height = Math.max(2, Math.round(rect.height * k));
     if (W === width && H === height) { schedule(); return; }
     W = width; H = height;
@@ -592,20 +597,26 @@ document.getElementById("year").textContent = new Date().getFullYear();
     density = new Float32Array(W * H);
     img = ctx.createImageData(W, H);
     pixels = new Uint32Array(img.data.buffer);
-    const wide = W > H * 1.1;
-    scale = wide ? H / 5.4 : W / 4.8;
-    cx = wide ? W * .68 : W * .5;
-    cy = wide ? H * .5 : H * .62;
+    // Leave room for the full orbit (|x| <= 2.06, |y| <= 1.76) as the pointer moves.
+    scale = Math.min(W / 4.4, H / 3.76);
+    cx = W * .49; cy = H * .48;
     dirty = true;
     schedule();
   }
   function paint() {
     const top = shade.length - 1;
+    // The same orbits cover more pixels on a larger plot. Compensate before the log scale.
+    const exposure = SHADES * (scale / 135) ** 2;
     for (let i = 0; i < density.length; i++) {
-      const k = density[i] * SHADES + .5 | 0;
+      const k = density[i] * exposure + .5 | 0;
       pixels[i] = shade[k > top ? top : k];
     }
     ctx.putImageData(img, 0, 0);
+  }
+  function readParameters() {
+    if (binary || a === undefined) return;
+    paramA.textContent = a.toFixed(3).replace("-", "−");
+    paramB.textContent = "+" + b.toFixed(3);
   }
   // The drift now and then brushes a periodic window, where the map has a stable cycle. Every particle
   // is pulled onto it, and once two have merged to the last bit they follow the same orbit for ever, so
@@ -634,8 +645,8 @@ document.getElementById("year").textContent = new Date().getFullYear();
   function frame(dt) {
     clock += dt * speed;
     mx += (tx - mx) * .04; my += (ty - my) * .04;
-    const a = -1.55 + .12 * Math.sin(clock * .00018) + (mx - .5) * .3;
-    const b = 1.7 + .12 * Math.cos(clock * .00013) + (my - .5) * .3;
+    a = -1.55 + .12 * Math.sin(clock * .00018) + (mx - .5) * .3;
+    b = 1.7 + .12 * Math.cos(clock * .00013) + (my - .5) * .3;
     const c = 1 + .06 * Math.sin(clock * .00021);
     const d = .7 + .06 * Math.cos(clock * .00017);
     // Below 1e-3 a pixel is invisible; zeroing it keeps the buffer clear of denormal floats.
@@ -700,6 +711,8 @@ document.getElementById("year").textContent = new Date().getFullYear();
       do { frame(0); warmup--; } while (warmup && performance.now() - start < 4);
       if (warmup) { schedule(); return; }
     } else if (!motion.matches) frame(last ? Math.min(time - last, 100) : 16);
+    // Sample the caption at a readable rate, and always show a still frame's exact values.
+    if (!last || motion.matches || ticks % 12 === 0) readParameters();
     last = time;
     paint();
     if (steady && !motion.matches) adapt(performance.now() - start);
@@ -748,17 +761,21 @@ document.getElementById("year").textContent = new Date().getFullYear();
   }
   document.addEventListener("channelchange", syncChannel);
   motion.addEventListener("change", () => { last = 0; schedule(); });
-  // The hero's bottom fades into the page: once only that is left, under the nav, the cloud rests.
+  // Stop as soon as the plot itself passes behind the navigation.
   if ("IntersectionObserver" in window) new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) schedule();
     else { cancelAnimationFrame(raf); raf = 0; last = 0; }
-  }, { threshold: 0, rootMargin: "-20% 0px 0px 0px" }).observe(hero);
+  }, { threshold: 0, rootMargin: "-64px 0px 0px 0px" }).observe(scope);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) { cancelAnimationFrame(raf); raf = 0; last = 0; }
     else schedule();
   });
-  document.addEventListener("tape-pause-change", () => { cancelAnimationFrame(raf); raf = 0; last = 0; schedule(); });
+  document.addEventListener("tape-pause-change", () => {
+    cancelAnimationFrame(raf); raf = 0; last = 0;
+    readParameters();
+    schedule();
+  });
   new MutationObserver(themeChange).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   systemDark.addEventListener("change", themeChange);
   resize();

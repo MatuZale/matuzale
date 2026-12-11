@@ -33,7 +33,7 @@ for (const width of [1024, 1100, 1280]) {
     const shelf = page.locator('#project-shelf');
     await shelf.scrollIntoViewIfNeeded();
     expect(await shelfFit(shelf)).toEqual({ clipped: [], blocked: [], overflow: 0, coverFits: true });
-    for (const key of ['bentos', 'kodlab', 'agent', 'art', 'cold', 'finance', 'cloud', 'sound', 'nbody', 'orbitals', 'physics', 'quantum', 'ww', 'box-field']) {
+    for (const key of ['bentos', 'kodlab', 'agent', 'art', 'cold', 'finance', 'cloud', 'sound', 'nbody', 'orbitals', 'physics', 'quantum', 'ww', 'box-field', 'nori']) {
       await shelf.locator(`.project-tape--${key}`).evaluate(el => el.click());
       await expect(shelf.locator('.tape-showcase.is-open')).toHaveCount(1);
       expect(await shelfFit(shelf), `Open ${key} must leave every other spine reachable`).toEqual({ clipped: [], blocked: [], overflow: 0, coverFits: true });
@@ -282,7 +282,7 @@ for (const mode of ['light', 'dark']) {
     const shelf = page.locator('#project-shelf');
     const screen = page.locator('#tape-player-screen');
     await shelf.scrollIntoViewIfNeeded();
-    for (const [selected, neighbour] of [['bentos', 'kodlab'], ['art', 'box-field']]) {
+    for (const [selected, neighbour] of [['bentos', 'kodlab'], ['art', 'nori'], ['art', 'box-field']]) {
       // Select the edge item without scrolling the page; the actual interactions
       // under test below use native mouse clicks on visible pixels.
       await shelf.locator(`.project-tape--${selected}`).evaluate(el => el.click());

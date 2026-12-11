@@ -8,6 +8,8 @@ test('binary channel remembers its tiled hero and respects motion changes', asyn
   await page.keyboard.press('3');
   await expect(boxes).toBeVisible();
   await expect(original).toBeHidden();
+  await expect(page.locator('.hero__params')).toBeHidden();
+  await expect(page.locator('.hero__bits')).toHaveText('00 01 10 11');
   await page.reload();
   await expect(boxes).toBeVisible();
   const frozen = await picture();
@@ -18,6 +20,54 @@ test('binary channel remembers its tiled hero and respects motion changes', asyn
   await page.locator('[data-channel="pl"]').click();
   await expect(original).toBeVisible();
   await expect(boxes).toBeHidden();
+  await expect(page.locator('.hero__bits')).toBeHidden();
+  await expect(page.locator('.hero__params')).toBeVisible();
+  await expect(page.locator('.hero__hint')).toHaveText('Atraktor Clifforda');
+});
+
+test('Clifford plot fits beside or below the copy and AV only changes its frame', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const plot = page.locator('#attractor');
+  const scope = page.locator('.hero__scope');
+  const caption = page.locator('.hero__caption');
+  for (const [width, height] of [[1440, 900], [1280, 720], [390, 844], [320, 568]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/?lang=pl');
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('.hero__params')).toHaveText('a −1.603 b +1.597');
+    const box = await plot.boundingBox();
+    const actions = await page.locator('.hero__cta').boundingBox();
+    const keys = await page.locator('.footer-tape__transport').boundingBox();
+    const label = await caption.boundingBox();
+    if (width < 760) expect(box.y).toBeGreaterThan(actions.y + actions.height);
+    else expect(box.x).toBeGreaterThan(actions.x + actions.width);
+    expect(box.y + box.height).toBeLessThan(keys.y);
+    expect(label.y + label.height).toBeLessThan(keys.y);
+    expect(await caption.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await expect(scope).toHaveCSS('box-shadow', 'none');
+    await page.keyboard.press('0');
+    await expect(scope).not.toHaveCSS('box-shadow', 'none');
+    expect(await plot.boundingBox()).toEqual(box);
+    await page.keyboard.press('0');
+    await expect(scope).toHaveCSS('box-shadow', 'none');
+  }
+  await page.locator('.hero__hint').click();
+  await expect(page.locator('#project-shelf #art')).toBeInViewport();
+});
+
+test('the parameter readout runs with the simulation and stops on tape pause', async ({ page }) => {
+  await page.goto('/?lang=en');
+  const readout = page.locator('.hero__params');
+  await expect(readout).toHaveText(/a −1\.\d{3} b \+1\.\d{3}/);
+  const pause = page.locator('[data-tape-action="pause"]');
+  await pause.click();
+  await expect(page.locator('html')).toHaveClass(/is-tape-paused/);
+  const held = await readout.textContent();
+  await page.mouse.move(30, 30);
+  await page.waitForTimeout(450);
+  await expect(readout).toHaveText(held);
+  await pause.click();
+  await expect(readout).not.toHaveText(held);
 });
 
 // Interrupt the first frame after one map pass. Subsequent frames keep the real
