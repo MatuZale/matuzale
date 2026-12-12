@@ -14,6 +14,8 @@
   const tunerValue = player.querySelector('.tape-tuner__value');
   const shelfHint = shelf.querySelector('[data-i18n="tapes.shelfHint"]');
   const watch = shelf.querySelector('.tape-shelf__watch');
+  const inspect = shelf.querySelector('.tape-shelf__inspect');
+  const archive = shelf.querySelector('.tape-shelf__archive');
   const watchChannel = watch.querySelector('.tape-shelf__channel');
   const playingStatus = player.querySelector('[data-i18n="tapes.nowPlaying"]');
   const gameStatus = player.querySelector('[data-i18n="tapes.nowGame"]');
@@ -68,6 +70,17 @@
   const systemDark = matchMedia('(prefers-color-scheme: dark)');
   const desktopShelf = matchMedia('(min-width: 1024px)');
   const shelfHasRoom = () => desktopShelf.matches && !shelf.classList.contains('is-flat');
+  // Match the physical print on both the shelf and the rotatable box.
+  const coverAspect = 184 / 328;
+  function sleeve(button, style) {
+    button.dataset.sleeve = style;
+    const url = new URL('assets/vhs/' + style + '-spine.webp', document.baseURI);
+    button.style.setProperty('--vhs-spine', 'url("' + url + '")');
+  }
+  function face(style) {
+    const url = new URL('assets/vhs/' + style + '-front.webp', document.baseURI);
+    return 'url("' + url + '")';
+  }
   const coverScale = () => Math.max(.8, Math.min(1, .8 + (window.innerWidth - 800) / 1500));
   function fitShelf() {
     const buttons = [...stacks.children];
@@ -84,7 +97,7 @@
       const css = getComputedStyle(button);
       return sum + parseFloat(css.marginLeft) + parseFloat(css.marginRight);
     }, 0);
-    const coverWidth = buttons[0].offsetHeight * coverScale() * 3 / 4.35;
+    const coverWidth = buttons[0].offsetHeight * coverScale() * coverAspect;
     // N spines plus the opened cover replacing one spine, with 20px clear
     // on either side. The reserve is present before a selection, so no
     // layout width jumps or hidden neighbours accompany an opened sleeve.
@@ -110,7 +123,7 @@
     // A narrower desktop has fewer spare pixels around the row. Keep the
     // physical spines equal, while sizing the presented face to that space.
     const coverHeight = height * coverScale();
-    const coverWidth = coverHeight * 3 / 4.35;
+    const coverWidth = coverHeight * coverAspect;
     // The target is based on the stable slot, but the replica must start at
     // the visible spine, which may still be moving from the previous selection.
     const centre = shelfBox.left + shelf.clientLeft + button.offsetLeft - stacks.scrollLeft + width / 2;
@@ -215,6 +228,8 @@
     const item = document.createElement('div');
     item.className = 'tape-showcase';
     item.source = button;
+    item.style.setProperty('--vhs-spine', button.style.getPropertyValue('--vhs-spine'));
+    item.style.setProperty('--vhs-front', face(button.dataset.sleeve));
     const box = document.createElement('div');
     box.className = 'tape-showcase__box';
     const spine = document.createElement('div');
@@ -337,6 +352,8 @@
     tunerValue.textContent = `CH ${channel}`;
     shelfHint.hidden = Boolean(selected);
     watch.hidden = !selected;
+    inspect.hidden = !selected;
+    archive.hidden = Boolean(selected);
     watchChannel.textContent = tunerValue.textContent;
     tuner.setAttribute('aria-valuetext', selected
       ? `${document.documentElement.lang === 'pl' ? 'Kanał' : 'Channel'} ${channel}: ${selected.querySelector('.project-tape__name').textContent}`
@@ -476,6 +493,7 @@
     button.type = 'button';
     if (style === 'art') { article.removeAttribute('id'); button.id = 'art'; }
     button.className = `project-tape project-tape--${style}`;
+    sleeve(button, style);
     button.dataset.tapeChannel = String(i < 3 ? i + 1 : i + 2).padStart(2, '0');
     button.setAttribute('aria-controls', 'project-player');
     button.setAttribute('aria-expanded', 'false');
@@ -565,6 +583,7 @@
   gameTape.type = 'button';
   gameTape.className = 'project-tape project-tape--spacewar';
   gameTape.dataset.tapeSpacewar = '';
+  sleeve(gameTape, 'spacewar');
   gameTape.dataset.tapeChannel = '04';
   gameTape.setAttribute('aria-controls', 'project-player');
   gameTape.setAttribute('aria-expanded', 'false');

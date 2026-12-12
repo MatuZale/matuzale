@@ -50,6 +50,7 @@
   <link rel="stylesheet" href="css/tape-logistic.css" />
   <link rel="stylesheet" href="css/tape-crt-glass.css" />
   <link rel="stylesheet" href="css/tape-cover-archive.css" />
+  <link rel="stylesheet" href="css/tape-view.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -319,7 +320,12 @@
             </a>
           </div>
           <div class="tape-shelf__stacks"></div>
-          <div class="tape-shelf__footer"><span>PERSONAL ARCHIVE · VOL. 01</span><span class="tape-shelf__format">VHS / HI-FI</span><span class="tape-shelf__scroll-hint" data-i18n="tapes.scrollHint">SCROLL TO BROWSE ↔</span></div>
+          <div class="tape-shelf__footer">
+            <span class="tape-shelf__archive">PERSONAL ARCHIVE · VOL. 01</span>
+            <button type="button" class="tape-shelf__inspect" aria-haspopup="dialog" aria-controls="vhs-view" data-i18n="tapes.inspect" hidden>VIEW TAPE IN 3D ↗</button>
+            <span class="tape-shelf__format">VHS / HI-FI</span>
+            <span class="tape-shelf__scroll-hint" data-i18n="tapes.scrollHint">SCROLL TO BROWSE ↔</span>
+          </div>
         </div>
         <section class="tape-player" id="project-player" aria-labelledby="tape-player-title" hidden>
           <div class="tape-player__reveal">
@@ -973,7 +979,7 @@
       </div>
     </section>
 
-    <div class="tape-seam" aria-hidden="true"><canvas></canvas></div>
+    <div class="tape-seam tape-seam--contact" aria-hidden="true"><canvas></canvas></div>
 
     <!-- ───────── CONTACT ───────── -->
     <section class="section contact" id="contact">
@@ -1090,6 +1096,25 @@
     <span class="back-top__label" aria-hidden="true">REW</span>
   </a>
 
+  <dialog id="vhs-view" class="vhs-view" aria-labelledby="vhs-title">
+    <div class="vhs-view__header">
+      <strong id="vhs-title"></strong>
+      <form method="dialog"><button type="submit" data-i18n="tapes.done" autofocus>Close ×</button></form>
+    </div>
+    <div class="vhs-view__stage" aria-hidden="true">
+      <div class="vhs-box">
+        <div class="vhs-box__base"></div><div class="vhs-box__roof"></div>
+        <div class="vhs-box__tape"></div><div class="vhs-box__end"></div><div class="vhs-box__under"></div>
+        <div class="vhs-box__spine"></div><div class="vhs-box__back"></div><div class="vhs-box__front"></div>
+      </div>
+    </div>
+    <div class="vhs-view__controls">
+      <button type="button" data-vhs-turn data-i18n="tapes.rotate">Turn</button>
+      <button type="button" data-vhs-pull aria-pressed="false">
+        <span data-i18n="tapes.slideOut">Slide out</span><span data-i18n="tapes.slideIn">Slide in</span>
+      </button>
+    </div>
+  </dialog>
   <dialog class="observer" id="observer-trace" aria-labelledby="observer-title" aria-describedby="observer-intro">
     <header class="observer__header">
       <div><p class="observer__eyebrow">Incoming connection / 02</p><h2 id="observer-title">You left a signal<span aria-hidden="true">_</span></h2></div>
@@ -1116,12 +1141,14 @@
   <script src="js/tape-test-pattern.js" defer></script>
   <script src="js/tape-channel-osd.js" defer></script>
   <script src="js/project-tapes.js" defer></script>
+  <script src="js/tape-view.js" defer></script>
   <script src="js/tape-interference.js" defer></script>
   <script src="js/tape-art-holo.js" defer></script>
   <script src="js/tape-logistic.js" defer></script>
   <script src="js/tape-image-view.js" defer></script>
   <script src="js/tape-easter.js" defer></script>
   <script src="js/bentos-ident.js" defer></script>
+  <script src="js/ascii-transitions.js" defer></script>
   <script src="js/tape-seams.js" defer></script>
   <script type="module" src="js/channels.js"></script>
   <script type="module" src="js/footer-tape.js"></script>

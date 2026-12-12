@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "print:tapes": "node tools/print-tapes.mjs",
     "test": "node --check js/deck.js && node tests/tape-seams.test.js && node tests/attractor-numerics.test.js",
     "test:mobile": "playwright test"
   },

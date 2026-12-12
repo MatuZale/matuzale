@@ -1,39 +1,15 @@
-/* A narrow side plane gives the sleeve thickness. Its corners meet the front
-   at the same edge, so the shadow reads as a box rather than a separate base. */
-.tape-showcase__front { --edge-stock: #ad9d8d; }
-.tape-showcase__front:has(> .tape-cover--bentos) { --edge-stock: #002578; }
-.tape-showcase__front:has(> .tape-cover--kodlab) { --edge-stock: var(--tape-kodlab-paper); }
-.tape-showcase__front:has(> .tape-cover--agent) { --edge-stock: var(--tape-agent-paper); }
-.tape-showcase__front:has(> .tape-cover--art) { --edge-stock: var(--tape-art-paper); }
-.tape-showcase__front:has(> .tape-cover--cold) { --edge-stock: var(--tape-cold-paper); }
-.tape-showcase__front:has(> .tape-cover--finance) { --edge-stock: var(--tape-finance-paper); }
-.tape-showcase__front:has(> .tape-cover--cloud) { --edge-stock: var(--tape-cloud-paper); }
-.tape-showcase__front:has(> .tape-cover--sound) { --edge-stock: var(--tape-sound-paper); }
-.tape-showcase__front:has(> .tape-cover--nbody) { --edge-stock: var(--tape-nbody-paper); }
-.tape-showcase__front:has(> .tape-cover--physics) { --edge-stock: var(--tape-physics-paper); }
-.tape-showcase__front:has(> .tape-cover--quantum) { --edge-stock: var(--tape-quantum-paper); }
+/* Show the actual spine, shaded away from the light, along the left edge. */
 .tape-showcase__front::before {
-  content: attr(data-spine);
+  content: "";
   position: absolute;
   z-index: -1;
   pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  color: #f5f0e5;
-  font: 700 7px/1 Arial, sans-serif;
-  letter-spacing: .02em;
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
-  white-space: nowrap;
   top: 0;
   bottom: 0;
   right: calc(100% - 1px);
   width: 16px;
   clip-path: polygon(0 5px, 100% 0, 100% 100%, 0 calc(100% - 5px));
-  background: linear-gradient(90deg, #17141b,
-    color-mix(in srgb, var(--edge-stock) 45%, #17121d) 70%,
-    color-mix(in srgb, var(--edge-stock) 62%, #17121d));
+  background: var(--vhs-spine) center / 100% 100% no-repeat, #17141b;
+  filter: brightness(.7);
 }
 .tape-showcase__front .tape-cover { box-shadow: inset -1px 0 #0002, 1px 1px 1px #0005; }

@@ -19,7 +19,7 @@
     "--++;;:::;x", "--++;:::::x", "--++;:: ::x", "x-++;: ,::x",
     "x--+; :, :x", "x/-+;:::::x", "x/-+;;::::x", "x/--+;:::;x",
     "//-+;;;;;x", "x/-+;;;;+x", "x--++;;++x", "x-++;;++-",
-    "-++;;++x", "x+@;;;+x", "x;;;;;+x", "x;:::;+x",
+    "-++;;++x", "x+o;;;+x", "x;;;;;+x", "x;:::;+x",
     "::::;;", "x::::x", "x:,::x", "x,:x",
     "xx", "xx",
   ];
@@ -64,7 +64,8 @@
       const accent = palette[Number(character) - 1];
       return {
         glyph: accent ? '+' : character,
-        ink: accent || (character === '@' ? eye : 'x/'.includes(character) ? cream : violet),
+        accent: Boolean(accent),
+        ink: accent || (character === 'o' ? eye : 'x/'.includes(character) ? cream : violet),
         lane: across * width + Math.sign(across) * .095 * tip,
         sweep: .061 * tip,
       };
@@ -72,7 +73,7 @@
     return { fromNose: 1 - fromTail, width, cells };
   });
 
-  // Both swimmers use the same 918 glyphs. Load the longer swim only near Contact.
+  // Both swimmers are built from the same cross sections. Load the longer swim only near Contact.
   const contact = document.querySelector('.contact__shark');
   if (contact && 'IntersectionObserver' in window) {
     const near = new IntersectionObserver(([entry]) => {
@@ -212,7 +213,7 @@
         const x = spine.x - spine.ty * bend + length * (lane * normalX - sweep * spine.tx);
         const y = spine.y + spine.tx * bend + length * (lane * normalY - sweep * spine.ty);
         const color = ink[Number(!darkPage && y / height < surface(x / width))];
-        if (glyph === '@') {
+        if (glyph === 'o') {
           eyePosition = {x, y, color};
         } else {
           ctx.fillStyle = color;
@@ -221,9 +222,9 @@
       }
     }
     if (eyePosition) {
-      ctx.font = `700 ${fontSize * 1.48}px Menlo, Monaco, Consolas, monospace`;
+      ctx.font = `700 ${fontSize * 1.14}px Menlo, Monaco, Consolas, monospace`;
       ctx.fillStyle = eyePosition.color;
-      ctx.fillText('@', eyePosition.x, eyePosition.y);
+      ctx.fillText('o', eyePosition.x, eyePosition.y);
     }
     ctx.restore();
   }

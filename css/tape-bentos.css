@@ -40,10 +40,6 @@
   font-size: 0;
   background: url('../assets/brand/bentos-white.png') left center / contain no-repeat;
 }
-.tape-cover--bentos .tape-cover__art {
-  inset: 43% 0 12%;
-  background: url('../assets/tape-bentos-cover.svg') center / contain no-repeat, #003595;
-}
 .tape-cover--bentos .tape-cover__foot { color: #aaff00; }
 
 /* The selected BENTOS programme keeps its own identity in either portfolio theme. */

@@ -23,7 +23,21 @@ const media = query => query.includes('reduced-motion') ? motion : query.include
 let rect = { left: 0, right: 800, top: 300, bottom: 444, width: 800, height: 144 };
 const renders = [];
 let drawn = [];
-let path = [];
+function run(page) {
+  // The water mixes two backgrounds in an offscreen pixel buffer.
+  page.document.createElement = tag => {
+    assert.equal(tag, 'canvas');
+    const layer = {};
+    layer.getContext = () => ({
+      createImageData: (width, height) => ({ width, height, data: new Uint8ClampedArray(width * height * 4) }),
+      putImageData: img => { layer.image = img; },
+    });
+    return layer;
+  };
+  for (const script of ['ascii-transitions', 'tape-seams']) {
+    runInNewContext(readFileSync(new URL('../js/' + script + '.js', import.meta.url), 'utf8'), page);
+  }
+}
 const ctx = {
   setTransform() {},
   clearRect() { drawn = []; renders.push(drawn); },
@@ -32,11 +46,7 @@ const ctx = {
     const stops = [];
     return { stops, addColorStop(offset, colour) { stops.push([offset, colour]); } };
   },
-  beginPath() { path = []; },
-  moveTo(x, y) { path.push([x, y]); },
-  lineTo(x, y) { path.push([x, y]); },
-  closePath() {},
-  fill() { drawn.push(['surface', this.fillStyle, path]); },
+  drawImage(layer) { drawn.push(['water', layer.image]); },
   fillText(char, x, y) { drawn.push([char, x, y, this.fillStyle, this.globalAlpha]); },
 };
 const canvas = { width: 300, height: 150, getContext: () => ctx };
@@ -69,7 +79,7 @@ const flush = () => {
 };
 const snapshot = () => JSON.stringify(renders.at(-1));
 
-runInNewContext(readFileSync(new URL('../js/tape-seams.js', import.meta.url), 'utf8'), env);
+run(env);
 observer.setVisible(true);
 flush();
 assert.ok(renders.at(-1).length > 50, 'a visible seam draws a field of characters');
@@ -119,31 +129,63 @@ flush();
 assert.equal(canvas.width, 360, 'the canvas follows a narrow viewport');
 assert.equal(canvas.height, 112, 'the canvas fits the seam');
 assert.ok(renders.at(-1).length > 20, 'the still field is visible at mobile width');
-for (const [direction, top, bottom] of [['to', '#fbfaff', '#00093d'], ['from', '#00093d', '#fbfaff']]) {
-  element.classList.contains = name => name === `tape-seam--${direction}-bentos`;
-  runInNewContext(readFileSync(new URL('../js/tape-seams.js', import.meta.url), 'utf8'), env);
+for (const dark of [false, true]) {
+  scheme.matches = dark;
+  element.classList.contains = name => name === 'tape-seam--to-bentos';
+  run(env);
   observer.setVisible(true);
   flush();
-  const background = renders.at(-1).find(entry => entry[0] === 'background');
-  const surface = renders.at(-1).find(entry => entry[0] === 'surface');
-  assert.equal(background[1], top, `${direction}: top matches the neighbouring section`);
-  assert.equal(surface[1], bottom, `${direction}: bottom matches the neighbouring section`);
-  assert.ok(surface[2].slice(1, -1).every(([, y]) => y > 0 && y < rect.height), 'the wave stays between the section edges');
-  assert.ok(renders.at(-1).some(entry => entry[0] === 'background' && Array.isArray(entry[1]?.stops) && entry[1].stops[0][1] === top && entry[1].stops[1][1] === bottom), 'the boundary blends the adjacent colours');
+  const [, { width, height, data }] = renders.at(-1).find(entry => entry[0] === 'water');
+  const pixel = (x, y) => Array.from(data.subarray((y * width + x) * 4, (y * width + x + 1) * 4));
+  const paper = dark ? [11, 10, 26, 255] : [251, 250, 255, 255];
+  for (let x = 0; x < width; x++) {
+    assert.deepEqual(pixel(x, 0), paper, 'the sky meets the page');
+    assert.deepEqual(pixel(x, height - 1), [0, 9, 61, 255], 'the sea meets Bentos');
+    let blended = false;
+    for (let y = 1; y < height - 1; y++) {
+      const red = data[(y * width + x) * 4];
+      if (red > 0 && red < paper[0]) blended = true;
+    }
+    assert.ok(blended, 'a soft shoreline crosses every column');
+  }
+  assert.ok(renders.at(-1).length > 100, 'the wave is drawn in characters');
+
+  element.classList.contains = name => name === 'tape-seam--from-bentos';
+  run(env);
+  observer.setVisible(true);
+  flush();
+  const exit = renders.at(-1);
+  assert.ok(!exit.some(entry => entry[0] === 'water'), 'there is only one wave above Bentos');
+  const { stops } = exit.find(entry => entry[0] === 'background')[1];
+  assert.equal(stops[0][1], '#00093d');
+  assert.equal(stops.at(-1)[1], dark ? '#0b0a1a' : '#fbfaff');
+  assert.ok(exit.length > 40, 'the lower gradient carries ASCII texture');
+
+  element.classList.contains = name => name === 'tape-seam--contact';
+  run(env);
+  observer.setVisible(true);
+  flush();
+  const colors = new Set(renders.at(-1).map(entry => entry[3]));
+  assert.ok(colors.size >= 2, 'two threads cross before Contact');
 }
 
 // Compare equal times with and without a pointer. Moving the page alone must not
 // change the phase abruptly, and the pointer must move the actual colour boundary.
-function boundaryWithPointer(usePointer) {
+function boundaryWithPointer(usePointer, scroll) {
   const eventsForPage = events();
   const motionSetting = { matches: false, addEventListener() {} };
   let bounds = { left: 0, right: 800, top: 300, bottom: 444, width: 800, height: 144 };
-  let points = [], surface = [], scheduled = [];
+  let surface = [], scheduled = [];
   const context = {
-    setTransform() {}, clearRect() {}, fillRect() {}, fillText() {},
-    createLinearGradient: () => ({ addColorStop() {} }),
-    beginPath() { points = []; }, moveTo(x, y) { points.push([x, y]); },
-    lineTo(x, y) { points.push([x, y]); }, closePath() {}, fill() { surface = points; },
+    setTransform() {}, clearRect() {}, fillText() {},
+    drawImage({ image: { data, width, height } }) {
+      // Integrate water depth for each column, including the overturned lip.
+      surface = Array.from({length: width}, (_, x) => {
+        let water = 0;
+        for (let y = 0; y < height; y++) water += 1 - data[(y * width + x) * 4] / 251;
+        return water * bounds.height / height;
+      });
+    },
   };
   const transitionCanvas = { getContext: () => context };
   const seam = { classList: { contains: name => name === 'tape-seam--to-bentos' }, querySelector: () => transitionCanvas, getBoundingClientRect: () => bounds };
@@ -158,18 +200,21 @@ function boundaryWithPointer(usePointer) {
     requestAnimationFrame: callback => { scheduled.push(callback); return scheduled.length; },
   };
   const tick = time => { const callbacks = scheduled; scheduled = []; callbacks.forEach(callback => callback(time)); };
-  runInNewContext(readFileSync(new URL('../js/tape-seams.js', import.meta.url), 'utf8'), testEnv);
+  run(testEnv);
   io.callback([{ target: seam, isIntersecting: true }]);
   tick(100);
-  const beforeScroll = surface.map(([, y]) => y);
-  bounds = { ...bounds, top: 140, bottom: 284 };
-  eventsForPage.emit('scroll');
+  if (scroll) {
+    bounds = { ...bounds, top: 140, bottom: 284 };
+    eventsForPage.emit('scroll');
+  }
   tick(170);
-  const afterScroll = surface.map(([, y]) => y);
-  assert.ok(Math.max(...afterScroll.map((y, i) => Math.abs(y - beforeScroll[i]))) < 1.5, 'scrolling does not jump the wave phase');
   if (usePointer) eventsForPage.emit('pointermove', { pointerType: 'mouse', clientX: 400, clientY: 200 });
   for (let t = 240; t <= 1080; t += 70) tick(t);
-  return surface[51][1];
+  return surface;
 }
-assert.ok(Math.abs(boundaryWithPointer(true) - boundaryWithPointer(false)) > 3, 'the pointer gently moves the colour boundary');
+const calm = boundaryWithPointer(false, false);
+assert.deepEqual(boundaryWithPointer(false, true), calm, 'scrolling does not jump the wave phase');
+const disturbed = boundaryWithPointer(true, true);
+const middle = calm.length / 2;
+assert.ok(Math.abs(disturbed[middle] - calm[middle]) > 3, 'the pointer gently moves the colour boundary');
 console.log('tape-seams: animation, scroll, pointer, reduced motion and visibility passed');

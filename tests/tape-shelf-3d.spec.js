@@ -54,7 +54,7 @@ for (const width of [1024, 1100, 1280]) {
           coverLeft: cover.left, coverRight: cover.right, turn: matrix.m13,
           spine: frontElement.dataset.spine };
       });
-      expect(geometry.width / geometry.height).toBeCloseTo(3 / 4.35, 2);
+      expect(geometry.width / geometry.height).toBeCloseTo(184 / 328, 2);
       expect(geometry.lift).toBeGreaterThan(10);
       expect(geometry.titleBottom).toBeLessThan(geometry.footTop);
       expect(geometry.subtitleBottom).toBeLessThan(geometry.footTop);
@@ -336,4 +336,94 @@ test('the selected cover follows both themes and reduced motion or pause stays u
   await page.locator('.tape-player__power').evaluate(el => el.click());
   await expect(page.locator('#project-player')).toHaveClass(/is-off/);
   await expect(shelf.locator('.tape-showcase.is-open')).toHaveCount(0);
+});
+
+test('the full AV shelf uses matching printed spines, covers and tapes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/?lang=en');
+  const tapes = page.locator('#project-shelf .project-tape');
+  await expect(tapes).toHaveCount(15);
+  await page.locator('[data-av]').evaluate(el => el.click());
+  await expect(tapes).toHaveCount(16);
+  const keys = await tapes.evaluateAll(async buttons => {
+    const ids = [];
+    for (const button of buttons) {
+      const id = button.dataset.sleeve;
+      const spine = getComputedStyle(button, '::after').backgroundImage;
+      if (!spine.includes('/vhs/' + id + '-spine.webp')) throw new Error('Unprinted spine ' + id);
+      button.click();
+      const art = document.querySelector('.tape-showcase.is-open .tape-cover__art');
+      if (!getComputedStyle(art).backgroundImage.includes('/vhs/' + id + '-front.webp')) {
+        throw new Error('Mismatched sleeve ' + id);
+      }
+      ids.push(id);
+    }
+    await Promise.all(ids.flatMap(id => ['front', 'spine', 'tape', 'back'].map(async side => {
+      const image = new Image();
+      image.src = 'assets/vhs/' + id + '-' + side + '.webp';
+      await image.decode();
+      const width = side === 'spine' ? 45 : 184;
+      if (image.naturalWidth * 328 !== image.naturalHeight * width) throw new Error('Bad proportions ' + image.src);
+    })));
+    return ids;
+  });
+  expect(new Set(keys).size).toBe(16);
+  expect(keys).toContain('spacewar');
+});
+
+test('inspecting the cassette by keyboard or dragging preserves the active TV channel', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/?lang=pl');
+  const inspect = page.locator('.tape-shelf__inspect');
+  const dialog = page.locator('#vhs-view');
+  await expect(inspect).toBeHidden();
+  await page.locator('.project-tape--kodlab').click();
+  await inspect.press('Enter');
+  await expect(dialog).toHaveAccessibleName('CH 02 / KODLAB');
+  await expect(dialog.locator('form button')).toBeFocused();
+  await expect(dialog.locator('.vhs-box__front')).toHaveCSS('background-image', /kodlab-front\.webp/);
+  const turn = dialog.locator('[data-vhs-turn]');
+  await turn.press('Enter');
+  await expect(dialog.locator('.vhs-box__spine')).toBeVisible();
+  await turn.press('Enter');
+  await expect(dialog.locator('.vhs-box__back')).toBeVisible();
+  await expect(dialog.locator('.vhs-box__front')).toBeHidden();
+  await dialog.getByRole('button', { name: 'Wysuń' }).press('Enter');
+  await expect(dialog.getByRole('button', { name: 'Wsuń' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(dialog.locator('.vhs-box__tape')).toBeVisible();
+  const { x, y } = await dialog.locator('.vhs-view__stage').boundingBox();
+  await page.mouse.move(x + 115, y + 100);
+  await page.mouse.down();
+  await page.mouse.move(x + 335, y + 120, { steps: 6 });
+  await page.mouse.up();
+  await expect(dialog.locator('.vhs-box__back')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(inspect).toBeFocused();
+  await expect(page.locator('#tape-player-screen')).toHaveAttribute('data-project', 'kodlab');
+  await expect(page.locator('.project-tape--kodlab')).toHaveAttribute('aria-expanded', 'true');
+});
+
+test.describe('touch inspection', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 640 }, reducedMotion: 'reduce' });
+
+  test('the AV cassette slides out on a phone and closes back to the flat shelf', async ({ page }) => {
+    await page.goto('/?lang=en');
+    await page.locator('[data-av]').evaluate(el => el.click());
+    await page.locator('.project-tape--spacewar').tap();
+    await page.locator('.tape-shelf__inspect').tap();
+    const dialog = page.locator('#vhs-view');
+    await expect(dialog).toHaveAccessibleName('CH 04 / SPACEWAR!');
+    await dialog.locator('[data-vhs-pull]').tap();
+    await expect(dialog.locator('[data-vhs-pull]')).toHaveAccessibleName('Slide in');
+    const cassette = dialog.locator('.vhs-box__tape');
+    await expect(cassette).toHaveCSS('background-image', /spacewar-tape\.webp/);
+    const stage = await dialog.locator('.vhs-view__stage').boundingBox();
+    const box = await cassette.boundingBox();
+    expect(box.x + box.width).toBeLessThan(stage.x + stage.width);
+    await dialog.locator('form button').tap();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('#tape-player-screen')).toHaveAttribute('data-project', 'spacewar');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  });
 });

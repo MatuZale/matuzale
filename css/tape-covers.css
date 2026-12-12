@@ -8,14 +8,12 @@
   overflow: hidden;
   box-sizing: border-box;
   width: min(100%, 200px);
-  aspect-ratio: 3 / 4.35;
+  aspect-ratio: 184 / 328;
   display: flex;
   flex-direction: column;
   padding: 12px 12px 10px;
   color: var(--sleeve-ink);
   background: var(--sleeve-paper);
-  border: 1px solid #ffffff30;
-  border-radius: 2px;
   box-shadow: 4px 5px 0 #08080a, 8px 10px 18px #0006;
   font-family: Arial, Helvetica, sans-serif;
   text-align: left;
@@ -59,12 +57,12 @@
 }
 .tape-cover__art {
   position: absolute;
-  z-index: 0;
-  inset: 43% 0 12%;
+  z-index: 2;
+  inset: 0;
+  background: var(--vhs-front, none) center / 100% 100% no-repeat;
   overflow: hidden;
   pointer-events: none;
 }
-.tape-cover__art::before, .tape-cover__art::after { content: ""; position: absolute; }
 .tape-cover__foot {
   display: flex;
   align-items: end;
@@ -78,82 +76,22 @@
   text-transform: uppercase;
 }
 
-/* The BENTOS illustration and brand mark are defined in tape-bentos.css. */
-.tape-cover--bentos { --sleeve-paper: #073260; --sleeve-ink: #e9f7f3; --sleeve-accent: #b9f33c; }
-
-/* Cream stock and folded colour bands, like a printed home-video sleeve. */
-.tape-cover--kodlab { --sleeve-paper: #f4ecda; --sleeve-ink: #242131; }
-.tape-cover--kodlab .tape-cover__brand { color: #272236; }
-.tape-cover--kodlab .tape-cover__art { inset: 43% 0 12%; background: url("../assets/kodlab-vhs-bands.svg") center / contain no-repeat; }
-.tape-cover--kodlab .tape-cover__art::after { content: "LEARN / PLAY"; right: 9px; bottom: 5px; padding: 3px 4px; color: #f4ecda; background: #292331; font: 700 7px/1 var(--font-mono, monospace); }
-
-/* A printed operations console, with a queue and three adjustable channels. */
-.tape-cover--agent { --sleeve-paper: #1b1427; --sleeve-ink: #f8edf9; }
-.tape-cover--agent .tape-cover__brand { color: #ff8acd; border-bottom: 3px solid #ff8acd; }
-.tape-cover--agent .tape-cover__title { font-size: 21px; }
-.tape-cover--agent .tape-cover__art { inset: 43% 0 12%; background: url('../assets/tape-agent-cover.svg') center / contain no-repeat, #20172e; }
-
-/* Fine, overlapping signal loops, printed on the dark stock of the art sleeve. */
-.tape-cover--art { --sleeve-paper: #120e23; --sleeve-ink: #fff2e8; }
-.tape-cover--art .tape-cover__art { inset: 43% 0 12%; background: url('../assets/tape-attractor-lines.svg') center / contain no-repeat, #120e23; }
-
-/* Pale tape with temperature contours and a cool cyan edge. */
-.tape-cover--cold { --sleeve-paper: #e1f1e8; --sleeve-ink: #102d38; }
-.tape-cover--cold .tape-cover__brand { border-bottom: 4px solid #0d8a9f; }
-.tape-cover--cold .tape-cover__title { font-size: 20px; }
-.tape-cover--cold .tape-cover__art { background: repeating-linear-gradient(0deg, #d4f3ed22 0 1px, transparent 1px 20%), linear-gradient(140deg, #0e526b, #082a46); }
-.tape-cover--cold .tape-cover__art::before { left: 8%; right: 26%; top: 18%; bottom: 18%; border-left: 1px solid #a9e8e4; border-bottom: 1px solid #a9e8e4; background: linear-gradient(155deg, transparent 0 48%, #a8ebdc 49% 51%, transparent 52%); }
-.tape-cover--cold .tape-cover__art::after { right: 8%; top: 15%; bottom: 15%; width: 10%; border: 1px solid #9ed8d7; border-radius: 999px; background: linear-gradient(to top, #ee8b63 0 22%, #e5ce67 22% 43%, #56cad2 43% 73%, #0e526b 73%); }
-
-/* The formal guilloché lines and green stock of an old finance label. */
-.tape-cover--finance { --sleeve-paper: #23332c; --sleeve-ink: #f4ead1; }
-.tape-cover--finance .tape-cover__art { background: linear-gradient(90deg, #a0b481 0 5%, transparent 5% 95%, #a0b481 95%), repeating-linear-gradient(0deg, #a7b88822 0 1px, transparent 1px 12px), #203b30; }
-.tape-cover--finance .tape-cover__art::before { top: 9%; left: 29%; height: 80%; aspect-ratio: 1; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 5px, #bfd29a 6px 7px, transparent 8px 11px); }
-.tape-cover--finance .tape-cover__art::after { content: 'DATA / 01'; left: 8%; bottom: 7%; color: #e7ebc9; font: 700 7px/1 var(--font-mono, monospace); }
-
-/* Warm paper, dense vertical bars and a large block of signal colour. */
-.tape-cover--cloud { --sleeve-paper: #eee1c8; --sleeve-ink: #24212a; }
-.tape-cover--cloud .tape-cover__art { inset: 43% 0 12%; background: linear-gradient(145deg, transparent 0 36%, #f0b649 36% 46%, #e77c48 46% 56%, #cb5361 56% 66%, transparent 66%), repeating-linear-gradient(90deg, #293243 0 2px, transparent 2px 12px), #e8d5bb; }
-.tape-cover--cloud .tape-cover__art::after { content: 'INPUT  /  PROCESS  /  OUTPUT'; left: 6%; right: 6%; bottom: 8%; padding: 4px; color: #f7ead6; background: #293243; font: 700 6px/1.1 var(--font-mono, monospace); text-align: center; }
-.tape-cover--cloud .tape-cover__title { font-size: 21px; }
-
-/* Audio-wave rings on an indigo cassette box. */
-.tape-cover--sound { --sleeve-paper: #18234a; --sleeve-ink: #f2f5eb; }
-.tape-cover--sound .tape-cover__art { background: #142641; }
-.tape-cover--sound .tape-cover__art::before { left: 50%; top: 50%; height: 90%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 8px, #65d4c9 9px 10px, transparent 11px 17px); }
-.tape-cover--sound .tape-cover__art::after { left: 50%; top: 50%; width: 17%; aspect-ratio: 1; transform: translate(-50%, -50%); background: #f28b78; border-radius: 50%; box-shadow: 0 0 0 5px #142641; }
-
-/* A warm planet above thin orbital rings. */
-.tape-cover--nbody { --sleeve-paper: #16141f; --sleeve-ink: #f8ece0; }
-.tape-cover--nbody .tape-cover__art { background: radial-gradient(circle at 12% 20%, #eadcc0 0 1px, transparent 1.5px), radial-gradient(circle at 82% 18%, #eadcc0 0 1px, transparent 1.5px), radial-gradient(circle at 73% 78%, #eadcc0 0 1px, transparent 1.5px), repeating-radial-gradient(ellipse at 50% 54%, transparent 0 12px, #c67458a0 13px 14px, transparent 15px 22px), #191724; }
-.tape-cover--nbody .tape-cover__art::before { width: 52px; height: 52px; left: calc(50% - 26px); top: calc(54% - 26px); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffcd7e, #db6a4f 54%, #5c2450 100%); box-shadow: 0 0 0 5px #191724, 0 0 22px #e8785c66; }
-.tape-cover--nbody .tape-cover__art::after { width: 6px; height: 6px; left: 21%; top: 29%; border-radius: 50%; background: #f4bc78; box-shadow: 113px 48px #df7a73; }
-
-/* A bold colour field and simple experimental diagrams. */
-.tape-cover--physics { --sleeve-paper: #f2d76e; --sleeve-ink: #282338; }
-.tape-cover--physics .tape-cover__brand { border-bottom: 4px solid #dd5a6d; }
-.tape-cover--physics .tape-cover__art { inset: 43% 0 12%; background: linear-gradient(150deg, #f3cb59 0 36%, #e86d69 36% 49%, #bf5685 49% 62%, #705a9d 62% 75%, #282c48 75%); }
-.tape-cover--physics .tape-cover__art::before { left: 30%; top: 14%; width: 35%; aspect-ratio: 1; border: 3px solid #282338; border-radius: 50%; background: #f1d16d; }
-.tape-cover--physics .tape-cover__art::after { left: 40%; top: 27%; width: 35%; aspect-ratio: 1; border: 3px solid #282338; border-radius: 50%; background: #f3d989; }
-
-/* Graph-paper lattice for the research code collection. */
-.tape-cover--quantum { --sleeve-paper: #e8e2ef; --sleeve-ink: #251d3a; }
-.tape-cover--quantum .tape-cover__art { inset: 43% 0 12%; background: repeating-linear-gradient(45deg, transparent 0 13px, #9c8bc3aa 14px 15px, transparent 16px 26px), repeating-linear-gradient(-45deg, transparent 0 13px, #9c8bc3aa 14px 15px, transparent 16px 26px), #332b4f; }
-.tape-cover--quantum .tape-cover__art::before { width: 31%; aspect-ratio: 1; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(45deg); background: #e6dff0; border: 4px solid #332b4f; box-shadow: 0 0 0 1px #e6dff0; }
-.tape-cover--quantum .tape-cover__art::after { content: 'ψ'; left: 50%; top: 50%; transform: translate(-50%, -54%); color: #332b4f; font: 700 31px/1 Georgia, serif; }
-
-/* ORBITALS is a science-fiction atlas sleeve, separate from the QUANTUM
-   research-code tape. The illustration is text-free; all type remains HTML. */
-.tape-cover.tape-cover--orbitals { --sleeve-paper:#071c2b; --sleeve-ink:#fff0d6; --sleeve-accent:#efab6f; }
-.tape-showcase__front:has(> .tape-cover--orbitals) { --edge-stock:#071c2b; }
-.tape-cover--orbitals .tape-cover__art {
+/* Printed surfaces sit above the text-only fallback. If an image fails to
+   load, the project name, translated spine label and controls remain intact. */
+.project-tape::after, .tape-showcase__replica::after {
+  content: "";
+  position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #071c2bd9, #071c2b66 25%, transparent 42%, transparent 76%, #071c2be6), url('../assets/tape-orbitals-cover.webp') center / cover no-repeat;
+  background: var(--vhs-spine) center / 100% 100% no-repeat;
+  pointer-events: none;
 }
-.tape-cover--orbitals .tape-cover__art::before,
-.tape-cover--orbitals .tape-cover__art::after { content: none; }
-.tape-cover--orbitals .tape-cover__brand { width: 82%; border-bottom: 2px solid #79d7df; color: #a5e9ed; font-size: 9px; letter-spacing: .035em; }
-.tape-cover--orbitals .tape-cover__format { position: absolute; top: 13px; right: 12px; margin: 0; font-size: 8px; color: #efc191; }
-.tape-cover--orbitals .tape-cover__title { margin-top: 7px; font-size: 32px; letter-spacing: -.07em; color: #fff2d9; text-shadow: 0 2px 9px #03101ecc; }
-.tape-cover--orbitals .tape-cover__subtitle { font-size: 7px; letter-spacing: .11em; color: #a5e9ed; }
-.tape-cover--orbitals .tape-cover__foot { border-top-color: #eaa46ba6; color: #f5e5c8; text-shadow: 0 1px 3px #03101e; }
+.tape-cover__art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(112deg, transparent 11%, #fffdeb1c 32%, #fffbea0f 42%, transparent 56%) 100% 0 / 280% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tape-showcase.is-open .tape-cover__art::before { animation: sleeve-gloss 1.05s ease-out both; }
+}
+@keyframes sleeve-gloss { from { background-position: 0 0; } to { background-position: 85% 0; } }

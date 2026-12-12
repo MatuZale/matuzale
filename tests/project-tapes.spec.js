@@ -153,8 +153,8 @@ test('selecting and changing tapes plays projects on the TV', async ({ page }) =
   await page.goto('/?lang=pl');
   const shelf = page.locator('#project-shelf');
   const player = page.locator('#project-player');
-  await expect(shelf.locator('button')).toHaveCount(15);
-  await expect(shelf.locator('button').last()).toHaveId('art');
+  await expect(shelf.locator('.project-tape')).toHaveCount(15);
+  await expect(shelf.locator('.project-tape').last()).toHaveId('art');
   const kodlab = shelf.getByRole('button', { name: /^Kodlab:/ });
   await kodlab.click();
   await expect(player).toBeVisible();
@@ -259,7 +259,7 @@ test('TV keeps its dimensions and contains each project without scrolling', asyn
   const shelf = page.locator('#project-shelf');
   const player = page.locator('#project-player');
   const screen = page.locator('#tape-player-screen');
-  const tapes = shelf.locator('button');
+  const tapes = shelf.locator('.project-tape');
   let size;
   const tapeCount = await tapes.count();
   for (let i = 0; i < tapeCount; i++) {
@@ -368,7 +368,7 @@ test('all projects fit the TV at phone sizes in both languages', async ({ page }
       await page.evaluate(() => document.fonts.ready);
       const results = await page.evaluate(() => {
         const screen = document.querySelector('#tape-player-screen');
-        return [...document.querySelectorAll('#project-shelf button')].map(button => {
+        return [...document.querySelectorAll('#project-shelf .project-tape')].map(button => {
           button.click();
           const bounds = screen.getBoundingClientRect();
           const clipped = [...screen.querySelectorAll('.badge, h3, .tape-summary, .tape-detail, .card__links a, figure')].some(el => {
@@ -618,10 +618,10 @@ test('all tape sleeves share one size and T-120 format', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?lang=en');
   const shelf = page.locator('#project-shelf');
-  await expect(shelf.locator('button')).toHaveCount(15);
+  await expect(shelf.locator('.project-tape')).toHaveCount(15);
   for (const width of [375, 800, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    const result = await shelf.locator('button').evaluateAll(buttons => {
+    const result = await shelf.locator('.project-tape').evaluateAll(buttons => {
       const sizes = buttons.map(button => `${button.offsetWidth}x${button.offsetHeight}`);
       const formats = buttons.map(button => button.querySelector('.project-tape__format').textContent.trim());
       const last = buttons.at(-1);

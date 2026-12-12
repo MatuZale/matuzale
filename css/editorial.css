@@ -133,13 +133,12 @@
 #projects .section__lead { margin-bottom: 3rem; }
 .tape-seam { height: clamp(150px, 18vw, 240px); }
 .tape-seam--to-bentos { background: var(--bg); scroll-margin-top: 85px; }
-.tape-seam--from-bentos { background: #00093d; }
-.tape-seam--to-bentos::before, .tape-seam--from-bentos::before {
+.tape-seam--to-bentos::before {
   content: ""; position: absolute; inset: -24px; filter: blur(16px);
   clip-path: polygon(0 50%, 5% 56%, 10% 62%, 15% 65%, 20% 64%, 25% 59%, 30% 52%, 35% 46%, 40% 42%, 45% 40%, 50% 43%, 55% 49%, 60% 55%, 65% 60%, 70% 61%, 75% 57%, 80% 52%, 85% 46%, 90% 42%, 95% 43%, 100% 47%, 100% 100%, 0 100%);
 }
 .tape-seam--to-bentos::before { background: #00093d; }
-.tape-seam--from-bentos::before { background: var(--bg); }
+.tape-seam--from-bentos { background: linear-gradient(#00093d 4%, var(--bg) 95%); }
 .tape-seam--to-bentos canvas, .tape-seam--from-bentos canvas { position: relative; -webkit-mask-image: none; mask-image: none; }
 .bentos { border-block: 0; }
 .bentos__water { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent); }
