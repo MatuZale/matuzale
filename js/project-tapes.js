@@ -41,19 +41,19 @@
   ];
   const summaries = {
     bentos: 'A water-quality platform for the Gulf of Gdańsk, bringing together sensors, satellite observations and predictive models. I build the software that turns these different sources into data people can explore.',
-    kodlab: 'A personal web and CS learning lab with a roadmap, browser exercises, tests and progress tracking. Each part puts the code next to the idea, with room to practise independently.',
-    agent: 'A self-hosted dashboard for coding with AI agents: queue tasks, follow live activity and inspect the resulting changes. Each task has its own Git worktree, keeping parallel work separate and reviewable.',
+    kodlab: 'A personal web and CS learning lab with 216 lessons in Polish and English. Predict what a program will do, write the code and run the tests.',
+    agent: 'I queue tasks for Codex or Claude and follow each stage live. Each task runs in its own Git worktree so I can review changes independently.',
     art: 'Chaotic maps become neon density plots and 1080p60 animations, computed in Python with Numba. Tiny changes to an equation produce whole families of shapes; the page background runs the same maths live.',
     cold: 'An MCP server that lets AI assistants analyse cold-chain sensor data locally. It finds threshold breaches and anomalies, and splits journeys into segments so the measurements can be read in context.',
     finance: 'A tool for turning Polish bank exports into a readable picture of spending. It cleans CSV files, assigns transactions to categories with editable JSON rules and presents the results as charts.',
     cloud: 'A student-performance dataset followed through an AWS pipeline, exploratory analysis and a gradient-boosting model. The project also checks feature leakage: whether a prediction is using information it should not have.',
-    sound: 'A pendulum wave you can both watch and hear. The moving pendulums drive a bell synthesiser and a chord pad, turning their changing alignment into visible polyrhythms under a starry sky.',
+    sound: 'Fourteen blue chimes play a rising run, meet in a chord, then play it backwards. Four amber bass bells change the notes of the next run.',
     nbody: 'A 3D gravity simulator built in C++20 and OpenGL. Bodies follow a symplectic leapfrog integrator, while an orbital camera makes it possible to inspect the motion from different viewpoints.',
     orbitals: 'An interactive atlas of 30 hydrogen orbitals for n = 1–4, written in C++17 with GLFW and OpenGL. Monte Carlo sampling turns probability density into clouds of points that you can rotate and explore.',
     physics: 'Browser demos made for public science events: a small quantum lab and a genetic algorithm tackling the travelling-salesman problem. Visitors can explore abstract ideas through experiments and changing visual results.',
     quantum: 'Two research tools from my PhD: an SDP test for decomposable positive maps and a Young–Yamanouchi basis generator. They turn parts of quantum-information theory into calculations that can be reproduced.',
-    'box-field': 'Drop in a photo or video. Watch numbered circles, diamonds or hexagons merge, or keep the original squares. Build a colour tape and compare the two filters on the same frame.',
-    nori: 'Fish inherit their looks, temperament and neural weights. They learn where to feed and respond to rough water driven by observations from Gdańsk-Rębiechowo.',
+    'box-field': 'Turn a photo or video into a mosaic, glowing ASCII art or a CRT display. Drag the divider to compare two filters or colour palettes on the same frame.',
+    nori: 'Fish inherit neural networks and learn to forage. Follow a young fish through its first day and compare its diet and movements with those of its parents.',
     ww: 'A private tool that turns incoming messages and PDF documents into organised records. It connects the inbox, document parsing and a shared spreadsheet, reducing the repeated work of copying information between them.'
   };
   const articles = [...cards.querySelectorAll('article.card')];
@@ -279,7 +279,7 @@
     const root = document.documentElement;
     const theme = root.dataset.theme || (systemDark.matches ? 'dark' : 'light');
     const lang = root.lang === 'pl' ? 'pl' : 'en';
-    const src = `assets/kodlab-${lang}-${theme}.png`;
+    const src = `assets/kodlab-${lang}-${theme}.webp`;
     if (kodlabPreview.getAttribute('src') !== src) kodlabPreview.setAttribute('src', src);
   }
   updateKodlabPreview();

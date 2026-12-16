@@ -423,20 +423,20 @@ test('Kodlab preview follows the language and theme, including the system theme'
   await page.goto('/?lang=en');
   await page.getByRole('button', { name: /^Kodlab:/ }).click();
   const image = page.locator('[data-kodlab-preview]');
-  await expect(image).toHaveAttribute('src', 'assets/kodlab-en-light.png');
+  await expect(image).toHaveAttribute('src', 'assets/kodlab-en-light.webp');
   await expect.poll(() => image.evaluate(el => el.complete && el.naturalWidth > 0)).toBe(true);
   await page.keyboard.press('2');
-  await expect(image).toHaveAttribute('src', 'assets/kodlab-pl-light.png');
+  await expect(image).toHaveAttribute('src', 'assets/kodlab-pl-light.webp');
   await page.locator('#theme-toggle').click();
-  await expect(image).toHaveAttribute('src', 'assets/kodlab-pl-dark.png');
+  await expect(image).toHaveAttribute('src', 'assets/kodlab-pl-dark.webp');
   await page.keyboard.press('1');
-  await expect(image).toHaveAttribute('src', 'assets/kodlab-en-dark.png');
+  await expect(image).toHaveAttribute('src', 'assets/kodlab-en-dark.webp');
   await expect.poll(() => image.evaluate(el => el.complete && el.naturalWidth > 0)).toBe(true);
   await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
   await page.emulateMedia({ colorScheme: 'dark' });
-  await expect(image).toHaveAttribute('src', 'assets/kodlab-en-dark.png');
+  await expect(image).toHaveAttribute('src', 'assets/kodlab-en-dark.webp');
   await page.emulateMedia({ colorScheme: 'light' });
-  await expect(image).toHaveAttribute('src', 'assets/kodlab-en-light.png');
+  await expect(image).toHaveAttribute('src', 'assets/kodlab-en-light.webp');
 });
 
 test('BENTOS keeps its own identity across themes', async ({ page }) => {

@@ -405,9 +405,9 @@
               <div class="card__body">
                 <span data-i18n="tapes.private" class="badge">Personal project · Private repository</span>
                 <h3>Kodlab</h3>
-                <p data-i18n="kodlab.text">A personal learning lab for web development and computer science: a roadmap, browser-based coding exercises, tests and practice designed to build independence.</p>
-                <p class="tape-detail" data-i18n="kodlab.detail">Built with HTML, CSS and JavaScript, with an in-browser editor and progress tracking. Available in Polish and English.</p>
-                <figure class="tape-preview"><img src="assets/kodlab-en-light.png" data-kodlab-preview alt="Kodlab learning dashboard in a fresh session" data-i18n-attr="alt:kodlab.alt" loading="lazy" width="1440" height="900" /><figcaption data-i18n="kodlab.caption">Kodlab · a fresh learning dashboard</figcaption></figure>
+                <p data-i18n="kodlab.text">A bilingual coding lab with 216 lessons, interactive scenes and exercises that run in the browser.</p>
+                <p class="tape-detail" data-i18n="kodlab.detail">In Harbour lights, each lamp represents one bit. Which lamp turns 22 into 30? The simulation shows how each switch changes the number.</p>
+                <figure class="tape-preview"><img src="assets/kodlab-en-light.webp" data-kodlab-preview loading="lazy" width="1440" height="900" alt="Three harbour lamps are lit, representing 16 + 4 + 2 in binary. The target is 30." data-i18n-attr="alt:kodlab.alt" /><figcaption data-i18n="kodlab.caption">Studio · Harbour lights</figcaption></figure>
               </div>
             </article>
           </div>
@@ -416,8 +416,8 @@
               <div class="card__body">
                 <span data-i18n="tapes.private" class="badge">Personal project · Private repository</span>
                 <h3>Agent Control</h3>
-                <p data-i18n="agent.text">A self-hosted dashboard for managing coding tasks with AI agents: queue work, follow live activity and review changes before deciding what to keep.</p>
-                <p class="tape-detail" data-i18n="agent.detail">React and TypeScript on the front, Fastify and SQLite behind it. A review and approval step keeps the final decision with the person running the task.</p>
+                <p data-i18n="agent.text">A self-hosted dashboard for assigning coding tasks to Codex and Claude and reviewing their changes.</p>
+                <p class="tape-detail" data-i18n="agent.detail">Before I approve a change, I can inspect the diff and test results. After a merge, the dashboard shows which commit reached the remote branch.</p>
               </div>
             </article>
           </div>
@@ -498,12 +498,13 @@
               <div class="card__body">
                 <span class="badge">Web Audio · Canvas</span>
                 <h3>Pendulum Wave Chimes</h3>
-                <p data-i18n="pendulum.text">A small browser toy in a single file. A pendulum-wave simulation plays a bell synthesiser and
-                  a chord pad under a starry canvas: polyrhythm you can watch.</p>
-                <p class="tape-detail" data-i18n="pendulum.detail">Canvas draws the scene and Web Audio generates the sound in the browser. The whole experiment fits in one HTML file.</p>
+                <p data-i18n="pendulum.text">A single-file browser instrument built with Canvas and Web Audio. In Orbital, 14 chimes and four bass bells swing at different rates.</p>
+                <p class="tape-detail" data-i18n="pendulum.detail">Select Glass Canon and open Arrange. Shift the phase of chime 8 to hear the second voice come in earlier or later. Save the arrangement or export it as JSON.</p>
                 <div class="card__links">
+                  <a data-i18n="pendulum.live" href="https://matuzale.github.io/pendulum-wave-chimes/" target="_blank" rel="noopener">Play the chimes ↗</a>
                   <a href="https://github.com/MatuZale/pendulum-wave-chimes" target="_blank" rel="noopener" data-i18n="common.code">Code ↗</a>
                 </div>
+                <figure class="tape-preview"><img src="assets/pendulum-orbital.webp" loading="lazy" width="1440" height="900" alt="Fourteen blue chimes and four amber bass bells suspended against a starry sky" data-i18n-attr="alt:pendulum.alt" /><figcaption data-i18n="pendulum.caption">Orbital · 18 pendulums</figcaption></figure>
               </div>
             </article>
           </div>
@@ -593,13 +594,13 @@
               <div class="card__body">
                 <span data-i18n="boxField.badge" class="badge">Creative tool · Canvas</span>
                 <h3>Box Field Studio</h3>
-                <p data-i18n="boxField.text">Turn a photo or video into a grid of numbered colour cells. Compare fixed cells with blocks that merge as the picture changes.</p>
-                <p class="tape-detail" data-i18n="boxField.detail">Pick a shape, mix a tape of 1–12 colours and export a frame. The local edition also exports MP4.</p>
+                <p data-i18n="boxField.text">Turn photos and videos into mosaics, glowing ASCII art or CRT pixels. The browser processes your files locally.</p>
+                <p class="tape-detail" data-i18n="boxField.detail">Adjust RGB curves, loop a clip between IN and OUT, then save a PNG or export video directly in the browser.</p>
                 <div class="card__links">
-                  <a data-i18n="boxField.live" href="https://matuzale.github.io/box-field-studio/" target="_blank" rel="noopener">Open Studio ↗</a>
+                  <a data-i18n="boxField.live" href="https://matuzale.github.io/box-field-studio/?compare=tapes" target="_blank" rel="noopener">Compare palettes ↗</a>
                   <a data-i18n="common.code" href="https://github.com/MatuZale/box-field-studio" target="_blank" rel="noopener">Code ↗</a>
                 </div>
-                <figure class="tape-preview"><img src="assets/box-field-clifford.webp" loading="lazy" width="987" height="555" alt="Clifford attractor rendered as numbered pink, orange and violet cells of different sizes" data-i18n-attr="alt:boxField.alt" /><figcaption data-i18n="boxField.caption">Clifford attractor · merged cells</figcaption></figure>
+                <figure class="tape-preview"><img src="assets/box-field-clifford.webp" loading="lazy" width="1440" height="900" alt="Split view of the Clifford attractor in the Matuzale and Reference colour palettes" data-i18n-attr="alt:boxField.alt" /><figcaption data-i18n="boxField.caption">Clifford · Matuzale / Reference</figcaption></figure>
               </div>
             </article>
           </div>
@@ -608,13 +609,14 @@
               <div class="card__body">
                 <span data-i18n="nori.badge" class="badge">Raspberry Pi · Python</span>
                 <h3>Nori Laguna</h3>
-                <p data-i18n="nori.text">A Raspberry Pi aquarium with fish that learn and evolve. Inherited body shapes affect how they turn and how much energy they spend swimming.</p>
-                <p class="tape-detail" data-i18n="nori.detail">Weather follows observations from Gdańsk-Rębiechowo, with simulated fronts when readings expire. The TFT shows the lagoon. HDMI shows weather, population stats and the last save.</p>
+                <p data-i18n="nori.text">An artificial-life aquarium for Raspberry Pi. Fish learn where to feed and pass body traits and neural network weights to their offspring.</p>
+                <p class="tape-detail" data-i18n="nori.detail">The lab starts two tanks with the same fish. Change the food supply or weather in one tank, compare energy levels and download the data as CSV.</p>
                 <div class="card__links">
-                  <a data-i18n="nori.download" href="https://github.com/MatuZale/nori-laguna/releases/tag/v0.2.0" target="_blank" rel="noopener">Pi preview 0.2.0 ↗</a>
+                  <a data-i18n="nori.start" href="https://github.com/MatuZale/nori-laguna#quick-start" target="_blank" rel="noopener">Run locally ↗</a>
+                  <a data-i18n="nori.download" href="https://github.com/MatuZale/nori-laguna/releases" target="_blank" rel="noopener">Pi releases ↗</a>
                   <a data-i18n="common.code" href="https://github.com/MatuZale/nori-laguna" target="_blank" rel="noopener">Code ↗</a>
                 </div>
-                <figure class="tape-preview"><img src="assets/nori-laguna.webp" loading="lazy" width="480" height="320" alt="Fish with different body shapes and fins swimming above a stone castle" data-i18n-attr="alt:nori.alt" /><figcaption data-i18n="nori.caption">The lagoon at midday · 480 × 320 TFT render</figcaption></figure>
+                <figure class="tape-preview"><img src="assets/nori-laguna.webp" loading="lazy" width="1366" height="900" alt="Fish above a castle in the moonlit lagoon, with Nori’s feeding and movement records on the right" data-i18n-attr="alt:nori.alt" /><figcaption data-i18n="nori.caption">Nori · Fish inspector</figcaption></figure>
               </div>
             </article>
           </div>

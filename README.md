@@ -48,12 +48,15 @@ predictive modelling. I build the software side: data pipelines, APIs and dashbo
 | Project | What it is | Stack |
 |---|---|---|
 | [**coldchain-mcp**](https://github.com/MatuZale/coldchain-mcp) | MCP server that lets AI assistants analyse cold-chain sensor data locally. Published on PyPI | Python |
-| [**Box Field Studio**](https://matuzale.github.io/box-field-studio/) | Filter photos and videos with four cell shapes and custom tapes of 1–12 colours ([source](https://github.com/MatuZale/box-field-studio)) | JavaScript · Canvas |
+| [**Box Field Studio**](https://matuzale.github.io/box-field-studio/) | Turn photos and clips into mosaics, ASCII art or CRT pixels. [Compare two palettes](https://matuzale.github.io/box-field-studio/?compare=tapes) on the same frame ([source](https://github.com/MatuZale/box-field-studio)) | JavaScript · Canvas |
 | [**Strange attractors & fractals**](https://github.com/MatuZale/color_recursive_maps) | Chaotic maps rendered as neon density plots and 1080p60 videos ([Instagram](https://www.instagram.com/mathuzaleh/)) | Python · Numba |
 | [**Personal Finance Analyzer**](https://github.com/MatuZale/personal-finance-analyzer) | Cleans Polish bank CSV exports, categorises spending, charts it in a CLI and an app | Python · Streamlit |
 | [**N-body simulator**](https://github.com/MatuZale/Projekt-n-bodies) | 3D gravity with a symplectic integrator and energy tracking | C++20 · OpenGL |
 | [**Hydrogen Orbital Explorer**](https://github.com/MatuZale/hydrogen-orbital-explorer) | An atlas of 30 hydrogen orbitals, with real and complex states, Monte Carlo point clouds and probability-current tracers | C++17 · GLFW · OpenGL |
-| [**Pendulum Wave Chimes**](https://github.com/MatuZale/pendulum-wave-chimes) | A single-file browser toy: pendulum waves as polyrhythmic bells | Web Audio · Canvas |
+| [**Pendulum Wave Chimes**](https://matuzale.github.io/pendulum-wave-chimes/) | Compose for 14 chimes and four bass bells. Adjust each pendulum’s timing and pitch, then save the arrangement ([source](https://github.com/MatuZale/pendulum-wave-chimes)) | Web Audio · Canvas |
+| [**Nori Laguna**](https://github.com/MatuZale/nori-laguna) | Fish inherit neural networks and learn to forage. [Run paired experiments](https://github.com/MatuZale/nori-laguna#run-a-paired-experiment) to see how food and weather affect them | Python · Raspberry Pi |
+| **Kodlab** (private) | A bilingual coding lab with 216 lessons, interactive scenes and automatic tests in the browser | JavaScript · Canvas |
+| **Agent Control** (private) | Run coding tasks in separate Git worktrees, review changes and track which revision reached the remote branch | TypeScript · React · SQLite |
 | **WW** (private) | Automates a document workflow, from incoming messages and PDFs to organised records and a small web control panel | Python |
 | [**Tools from my PhD**](https://github.com/MatuZale/Test-decomposability-of-positive-maps) | SDP test for decomposable positive maps, plus a [Young–Yamanouchi basis](https://github.com/MatuZale/Young-Yamanouchi-basis) generator | MATLAB · Sage |
 

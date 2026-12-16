@@ -34,15 +34,40 @@ test('zoomed Kodlab image follows language and theme', async ({ page }) => {
   await page.getByRole('button', { name: /^Kodlab:/ }).click();
   await page.locator('.tape-image-open').click();
   const full = page.locator('.tape-image-full');
-  await expect(full.locator('img')).toHaveAttribute('src', /kodlab-en-light\.png$/);
+  await expect(full.locator('img')).toHaveAttribute('src', /kodlab-en-light\.webp$/);
   await page.keyboard.press('2');
-  await expect(full.locator('img')).toHaveAttribute('src', /kodlab-pl-light\.png$/);
+  await expect(full.locator('img')).toHaveAttribute('src', /kodlab-pl-light\.webp$/);
   await expect(full).toHaveAttribute('aria-label', /Wróć do opisu/);
   await page.locator('#theme-toggle').click();
-  await expect(full.locator('img')).toHaveAttribute('src', /kodlab-pl-dark\.png$/);
+  await expect(full.locator('img')).toHaveAttribute('src', /kodlab-pl-dark\.webp$/);
   await full.click();
   await expect(full).toHaveCount(0);
   await expect(page.locator('.tape-image-interruption')).toHaveCount(0);
+});
+
+test('public project previews open with translated labels and working local images', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/?lang=en');
+  const screen = page.locator('#tape-player-screen');
+  for (const [tape, url] of [
+    ['sound', 'https://matuzale.github.io/pendulum-wave-chimes/'],
+    ['box-field', 'https://matuzale.github.io/box-field-studio/?compare=tapes'],
+    ['nori', 'https://github.com/MatuZale/nori-laguna#quick-start'],
+  ]) {
+    await page.locator(`.project-tape--${tape}`).click();
+    await expect(screen.locator('.card__links a').first()).toHaveAttribute('href', url);
+    const preview = screen.locator('.tape-image-open');
+    await expect(preview).toHaveAccessibleName(/^Enlarge image: .+/);
+    const alt = await preview.locator('img').getAttribute('alt');
+    await preview.click();
+    const full = screen.locator('.tape-image-full');
+    await full.locator('img').evaluate(img => img.decode());
+    await page.keyboard.press('2');
+    await expect(full).toHaveAccessibleName(/Wróć do opisu/);
+    await expect(full.locator('img')).not.toHaveAttribute('alt', alt);
+    await full.click();
+    await page.keyboard.press('1');
+  }
 });
 
 test('eject clears an enlarged image while keeping the TV on', async ({ page }) => {
