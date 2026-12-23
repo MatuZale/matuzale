@@ -4,7 +4,8 @@ import { createPlayer } from './player.js';
 import { connectCollections } from './switch.js';
 import * as T from './three.module.min.js';
 import { library, num } from './data.js';
-import { tape } from './model.js';
+import { tape, partsReady } from './model.js';
+import { createAssembly } from './assembly.js';
 import { mark, markReady } from './brand.js';
 
 const $ = (id) => document.getElementById(id);
@@ -181,8 +182,7 @@ function caption() {
           : 'Porusz kursorem, aby przechylić kasetę';
   dots.forEach((el, i) => el.setAttribute('aria-current', String(i === selected)));
 }
-function layout() {
-  if (grid) return;
+function measureShelf() {
   width = stage.clientWidth;
   height = stage.clientHeight;
   const slim = width < 690,
@@ -199,6 +199,10 @@ function layout() {
   stride = width * 0.5 + size * sideRatio * 0.5 - Math.min(width * (slim ? 0.07 : 0.162), size * 0.51);
   const minDist = size * (0.5 + sideRatio * 0.5 + 0.09);
   stride = Math.max(minDist, stride);
+}
+function layout() {
+  if (grid) return;
+  measureShelf();
   panX = panY = 0;
   stage.style.setProperty('--tape', size + 'px');
   stage.style.setProperty('--edge', Math.max(0, width * 0.5 - stride + size * 0.43) + 'px');
@@ -209,8 +213,12 @@ function layout() {
   if (gl && width && height) {
     let dpr = clamp(Math.max(1.33, window.devicePixelRatio || 1), 1, 2.1);
     dpr = Math.min(dpr, Math.sqrt(4.2e6 / (width * height)));
-    gl.setPixelRatio(dpr);
-    gl.setSize(width, height, false);
+    if (gl.getPixelRatio() !== dpr) gl.setPixelRatio(dpr);
+    if (
+      gl.domElement.width !== Math.floor(width * dpr) ||
+      gl.domElement.height !== Math.floor(height * dpr)
+    )
+      gl.setSize(width, height, false);
     camera.aspect = width / height;
     camera.fov = (360 / PI) * Math.atan(((height / size) * 500) / camera.position.z);
     camera.updateProjectionMatrix();
@@ -250,7 +258,7 @@ function changeView(value) {
     invalidate();
   }
 }
-function inspect() {
+function inspect(resize = true) {
   zoom = !zoom;
   reset();
   drag = null;
@@ -274,8 +282,10 @@ function inspect() {
     pitch = clamp(pitch, -0.55, 0.55);
   }
   caption();
-  layout();
-  (zoom ? $('shrink') : $('inspect')).focus({ preventScroll: true });
+  if (resize) {
+    layout();
+    (zoom ? $('shrink') : $('inspect')).focus({ preventScroll: true });
+  }
 }
 function modAngle(a) {
   return a - Math.round(a / (2 * PI)) * 2 * PI;
@@ -305,11 +315,14 @@ function init() {
     }
     gl = new T.WebGLRenderer({ canvas, context: ctx, antialias: true, alpha: true });
     scene = new T.Scene();
+    assembly.button.hidden = false;
     camera = new T.PerspectiveCamera(26, 1, 1450, 3400);
     camera.position.z = 2350;
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       lost = true;
+      if (assembly.active) assembly.done();
+      assembly.button.hidden = true;
       player.redraw();
       fallback.hidden = false;
       canvas.hidden = true;
@@ -317,6 +330,7 @@ function init() {
     });
     canvas.addEventListener('webglcontextrestored', () => {
       lost = false;
+      assembly.button.hidden = false;
       canvas.hidden = false;
       layout();
     });
@@ -343,6 +357,12 @@ function invalidate() {
 function draw(time) {
   frameId = 0;
   if (grid || !width || !height || document.hidden || detail.open) return;
+  if (assembly.active && gl && !lost) {
+    assembly.draw(gl, scene, time, width, height);
+    fallback.hidden = true;
+    // On the last frame the shelf takes over before the canvas is presented.
+    if (assembly.active) return;
+  }
   const elapsed = Math.min(48, last ? time - last : 17);
   last = time;
   let again = false;
@@ -357,6 +377,10 @@ function draw(time) {
   lean = ease(lean, targetLean, 95);
   flip = ease(flip, zoom ? 0 : flipped ? PI : 0, 130);
   magnification = ease(magnification, macro ? 2 : 1, 87);
+  composeShelf();
+  if (again) invalidate();
+}
+function composeShelf(render = true) {
   const useGL = gl && !lost && loaded;
   if (useGL) cache.forEach((o) => (o.visible = false));
   const visible = new Set();
@@ -385,7 +409,7 @@ function draw(time) {
     if (useGL) {
       const obj = model(i);
       obj.visible = true;
-      if (zoom || Math.abs(ry) > 0.55 || i === selected) obj.rear();
+      obj.assemble(0);
       obj.shift.set((2 * x) / width, (-2 * dy) / height);
       obj.rotation.set(rx, ry, rz, 'ZXY');
       obj.scale.setScalar(s);
@@ -418,7 +442,7 @@ function draw(time) {
       el.style.filter = 'brightness(' + brightness + ')';
     }
   }
-  if (useGL) {
+  if (useGL && render) {
     gl.render(scene, camera);
     fallback.hidden = true;
     if (cache.size > 4)
@@ -430,7 +454,23 @@ function draw(time) {
           if (cache.size <= 4) break;
         }
   }
-  if (again) invalidate();
+}
+// Keep the exact projected pose, including hover, zoom, flip and carousel motion.
+function shelfPose(main) {
+  const pose = (mesh) => ({
+    mesh,
+    scale: mesh.scale.x,
+    shift: mesh.shift.clone(),
+    light: mesh.luminance.value,
+  });
+  return {
+    ...pose(main),
+    rotation: main.quaternion.clone(),
+    rect: stage.getBoundingClientRect(),
+    size,
+    distance: camera.position.z,
+    peers: scene.children.filter((m) => m !== main && m.visible).map(pose),
+  };
 }
 $('prev').onclick = $('edgeL').onclick = () => jump(selected - 1);
 $('next').onclick = $('edgeR').onclick = () => jump(selected + 1);
@@ -579,7 +619,7 @@ const player = createPlayer({
     cache.forEach((o) => (o.visible = false));
     const main = model(selected);
     main.visible = true;
-    main.rear();
+    main.assemble(0);
     main.shift.set(0, expanded ? -0.126 : 0);
     main.scale.setScalar(1);
     main.rotation.set(y, -x, 0, 'ZXY');
@@ -621,9 +661,46 @@ document.addEventListener('fullscreenchange', () => {
   $('screen').title = $('screen').ariaLabel = full ? 'Opuść pełny ekran' : 'Pełny ekran';
   layout();
 });
+const assembly = createAssembly({
+  stage,
+  reduced,
+  layout,
+  invalidate,
+  prepare() {
+    if (!gl || lost || grid || detail.open || !loaded) return;
+    const main = model(selected);
+    if (!main.visible) composeShelf(false);
+    const shelf = shelfPose(main);
+    preventClick = false;
+    drag = null;
+    reset();
+    pos = index;
+    const original = player.state(selected);
+    main.setWinding(original);
+    return { model: main, title: library[selected].title, audio: player.audio, original, shelf };
+  },
+  restingPose() {
+    if (zoom) inspect(false);
+    measureShelf();
+    yaw = pitch = lean = 0;
+    flip = flipped ? PI : 0;
+    composeShelf(false);
+    return shelfPose(model(selected));
+  },
+  restore() {
+    caption();
+    layout();
+    invalidate();
+  },
+});
 window.addEventListener('keydown', (e) => {
   if (detail.open || root.classList.contains('deck-open') || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (assembly.keys(e)) return;
   const key = e.key.toLowerCase();
+  if (key === 'd' && !grid) {
+    assembly.show();
+    return;
+  }
   if (key === 'escape') {
     if (macro) toggleMacro(false);
     else if (zoom) inspect();
@@ -663,14 +740,20 @@ setupIdent(reduced);
 connectCollections();
 caption();
 layout();
-Promise.all([markReady, document.fonts.load('600 18px Plex'), document.fonts.ready])
-  .catch(() => {})
-  .then(() => {
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        loaded = true;
-        init();
-        invalidate();
-      }),
-    );
-  });
+let meshAvailable = true;
+Promise.allSettled([
+  partsReady.catch(() => {
+    meshAvailable = false;
+  }),
+  markReady,
+  document.fonts.load('600 18px Plex'),
+  document.fonts.ready,
+]).then(() => {
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      loaded = true;
+      if (meshAvailable) init();
+      invalidate();
+    }),
+  );
+});

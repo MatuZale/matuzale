@@ -142,7 +142,7 @@ export function createPlayer({ draw3D, release3D, reduced }) {
       const state = winding(elapsed, duration);
       state.angleL += phaseL;
       state.angleR += phaseR;
-      if (reduced.matches) state.angleL = state.angleR = 0;
+      if (reduced.matches) state.angleL = state.angleR = state.guideAngle = 0;
       previous = elapsed;
       lastDraw = time;
       if (available()) memory.set(opts.index, { elapsed, duration, state, source });
@@ -474,5 +474,5 @@ export function createPlayer({ draw3D, release3D, reduced }) {
     redraw();
   });
   reduced.addEventListener('change', redraw);
-  return { open, redraw, state: (i) => memory.get(i)?.state || winding() };
+  return { open, redraw, audio, state: (i) => memory.get(i)?.state || winding() };
 }

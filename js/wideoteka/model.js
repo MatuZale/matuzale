@@ -1,448 +1,96 @@
 import * as T from './three.module.min.js';
 import { winding } from './transport.js';
-import { holes, reels, axis, screwPos, textureArt } from './print.js';
-const TAU = Math.PI * 2;
-// Coordinates are in 0.1 mm, with the origin of the print at the upper left.
-// Each loft has hard edges between profiles and a continuous normal around each bend.
-function buildGeometry() {
-  const verts = [],
-    normals = [],
-    style = [],
-    tex = [],
-    indices = [];
-  const coord = (pt, z) => [pt.x - 500, 315 - pt.y, z];
-  let spindle = 0;
-  function put(pt, z, n, k, gain, mix = spindle) {
-    verts.push(...coord(pt, z));
-    normals.push(...n);
-    style.push(k, gain, mix);
-    tex.push(pt.x / 1000, 1 - pt.y / 630);
+import { textureArt } from './print.js';
+import { parts, payload } from './parts.js';
+
+// Meshes share vertex buffers across all seven labels. Object origins are the
+// physical pivots in Blender, including the individual axes of the five screws.
+const shared = [];
+async function decode() {
+  const raw = Uint8Array.from(atob(payload), (c) => c.charCodeAt(0));
+  const reader = new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const bytes = new DataView(await new Response(reader).arrayBuffer());
+  let p = 0;
+  function int() {
+    const v = bytes.getInt16(p, true);
+    p += 2;
+    return v;
   }
-  const circle = (x, y, r, n = 96, a = 0) =>
-    Array.from(
-      { length: n },
-      (_, i) => new T.Vector2(x + r * Math.cos((i * TAU) / n + a), y + r * Math.sin((i * TAU) / n + a)),
-    );
-  function round(x, y, w, h, r, n = 12) {
-    let p = [];
-    for (let i = 0; i < 4; i++)
-      for (let j = 0; j <= n; j++) {
-        let a = ((i + j / n) * TAU) / 4;
-        p.push(
-          new T.Vector2(
-            (i == 0 || i == 3 ? x + w - r : x + r) + r * Math.cos(a),
-            (i < 2 ? y + h - r : y + r) + r * Math.sin(a),
-          ),
-        );
-      }
-    return p;
-  }
-  const outer = (i) => round(i, i, 1000 - 2 * i, 630 - 2 * i, 27 - i);
-  const guard = (i) =>
-    [
-      [191 + i, 629 - i],
-      [189 + i, 625 - i],
-      [219 + i, 506 + i],
-      [223 + i, 501 + i],
-      [230 + i, 499 + i],
-      [770 - i, 499 + i],
-      [777 - i, 501 + i],
-      [781 - i, 506 + i],
-      [811 - i, 625 - i],
-      [809 - i, 629 - i],
-    ].map(([x, y]) => new T.Vector2(x, y));
-  const tapeHole = (x, y, r, sq, i) =>
-    sq
-      ? round(x - r - i, y - r - i, r * 2 + 2 * i, r * 2 + 2 * i, 4 + i * 0.5, 5)
-      : circle(x, y, r + i, 44);
-  function cap(poly, z, k, lum = 1, cut = []) {
-    let f = T.ShapeUtils.triangulateShape(poly, cut),
-      start = verts.length / 3;
-    for (let p of [poly, ...cut]) for (let v of p) put(v, z, [0, 0, 1], k, lum);
-    for (let [a, b, c] of f) indices.push(start + a, start + b, start + c);
-  }
-  function loft(profile, fn, k, sign = 1) {
-    for (let j = 1; j < profile.length; j++) {
-      const [r1, z1, g1 = 1] = profile[j - 1],
-        [r2, z2, g2 = 1] = profile[j];
-      let a = fn(r1),
-        b = fn(r2),
-        l = a.length,
-        start = verts.length / 3;
-      for (let i = 0; i < l; i++) {
-        let first = a[(i + l - 1) % l],
-          next = a[(i + 1) % l],
-          p = a[i],
-          q = b[i];
-        let slope = new T.Vector3(next.x - first.x, first.y - next.y, 0).normalize();
-        let across = new T.Vector3(q.x - p.x, p.y - q.y, z2 - z1).normalize();
-        let normal = across.cross(slope).normalize().multiplyScalar(sign).toArray();
-        put(p, z1, normal, k, g1);
-        put(q, z2, normal, k, g2);
-        let m = start + i * 2,
-          n = start + ((i + 1) % l) * 2;
-        indices.push(m, m + 1, n, n, m + 1, n + 1);
-      }
-    }
-  }
-  const ring = (x, y, profile, k, sign = 1, n = 88) => loft(profile, (r) => circle(x, y, r, n), k, sign);
-  // 0 base texture, 1 polycarbonate, 2 steel, 3 graphite, 4 ivory POM, 5 anodized,
-  // 6 tape, 7 clear optical lens, 8 label, 9 transparent body, 10 black.
-  const ports = (i) => holes.map((h) => tapeHole(...h, i));
-  const window = (i) => round(184 + i, 184 + i, 632 - i * 2, 208 - i * 2, 103.95 - i, 52);
-  cap(outer(9), 50, 9, 1, [window(0), ...ports(0)]);
-  loft(
-    [
-      [9, 0, 0.32],
-      [4, 0.8, 0.44],
-      [2, 2, 0.64],
-      [1, 4, 1],
-      [1, 6, 0.68],
-      [1, 40, 0.75],
-      [1.5, 43, 1.3],
-      [2.5, 46, 0.86],
-      [4, 48, 1.25],
-      [6, 49.5, 1.54],
-      [9, 50, 1.04],
-    ],
-    outer,
-    1,
-  );
-  for (let z of [7, 15, 37])
-    loft(
-      [
-        [1, z, 0.6],
-        [0.6, z + 0.85, 1.45],
-        [1, z + 1.6, 0.6],
-      ],
-      outer,
-      1,
-    );
-  for (let x of [1, 999]) {
-    for (let i = 0; i < 19; i++) {
-      const y = 205 + 9 * i;
-      loft(
-        [
-          [0, 6, 0.5],
-          [1, 8, 1.2],
-          [1, 39, 1.05],
-          [0, 41, 0.65],
-        ],
-        (s) => round(x - 1 - s, y, 2 + s * 2, 4, 1.1, 1),
-        1,
+  for (const [name, section, travel, x, y, z, role, side, n, count] of parts) {
+    const geometry = new T.BufferGeometry();
+    const verts = [],
+      normals = [],
+      uv = [],
+      style = [];
+    for (let i = 0; i < n; i++) {
+      const u = int() / 50,
+        v = int() / 50,
+        w = int() / 50;
+      verts.push(u - x, v - y, w - z);
+      normals.push(bytes.getInt8(p++) / 127, bytes.getInt8(p++) / 127, bytes.getInt8(p++) / 127);
+      const k = bytes.getUint8(p++),
+        index = bytes.getUint8(p++);
+      style.push(
+        k,
+        k === 1 && Math.abs(w) < 36 ? 0.78 : 1,
+        role === 'ribbon' ? index : role === 'packL' ? -1 : role === 'packP' ? 1 : 0,
       );
+      uv.push(0.5 + (side * u) / 1000, 0.5 + v / 630);
     }
-  }
-  // Split along the two assembled halves. Texture visible through the clear rim.
-  let plaque = (i) => round(43 + i, 40 + i, 914 - i * 2, 433 - i * 2, 25 - i, 22);
-  loft(
-    [
-      [0, 50, 0.12],
-      [0.5, 51, 0.34],
-      [1.5, 52, 0.65],
-      [4, 52.4, 1],
-    ],
-    plaque,
-    3,
-  );
-  cap(plaque(4), 52.4, 8, 1, [window(-10)]);
-  loft(
-    [
-      [-10, 52.4, 0.15],
-      [-9, 53, 0.54],
-      [-7, 55, 0.74],
-      [-5, 55.6, 1.05],
-      [-3, 55, 0.52],
-      [0, 52, 0.4],
-      [1, 48, 0.21],
-    ],
-    window,
-    2,
-  );
-  // A recessed, coloured window with a deeper, separate pair of reel faces.
-  cap(
-    window(2),
-    45,
-    6,
-    1,
-    reels.map((x) => circle(x, axis, 79)),
-  );
-  loft(
-    [
-      [0, 52, 0.95],
-      [1, 49, 0.7],
-      [2, 45, 0.4],
-    ],
-    window,
-    3,
-  );
-  for (let x of reels) {
-    ring(
-      x,
-      axis,
-      [
-        [79, 45, 0.16],
-        [78, 42, 0.35],
-        [78, 32, 0.28],
-        [78, 20, 0.14],
-      ],
-      3,
-    );
-    spindle = x === reels[0] ? 1 : 2;
-    ring(
-      x,
-      axis,
-      [
-        [77.4, 22, 0.45],
-        [77.4, 35, 0.64],
-        [76, 38, 0.85],
-        [75, 39, 1.1],
-        [66, 39, 0.93],
-        [65, 38, 0.63],
-        [64, 37, 0.4],
-      ],
-      0,
-    );
-    ring(
-      x,
-      axis,
-      [
-        [65, 36, 0.4],
-        [64, 38, 0.9],
-        [62, 39.2, 1.2],
-        [59, 39, 0.7],
-        [56, 36, 0.35],
-      ],
-      2,
-    );
-    ring(
-      x,
-      axis,
-      [
-        [57, 15, 0.3],
-        [57, 33, 0.88],
-        [56, 35, 1.1],
-        [54.5, 35.6, 1],
-        [51, 35.6, 0.98],
-        [49, 34, 0.88],
-        [48, 32, 1.02],
-        [48, 5, 0.67],
-        [48, 0, 0.25],
-      ],
-      4,
-    );
-    // Six solid teeth on each hub. Light reaches the recessed edges from both sides.
-    for (let i = 0; i < 6; i++) {
-      let angle = (i * Math.PI) / 3 + (x < 500 ? 0.21 : -0.21),
-        sn = Math.sin(angle),
-        co = Math.cos(angle);
-      const tooth = (o) =>
-        [
-          [28 + o, -7 + o * 0.5],
-          [29 + o, -9 + o],
-          [49, -10 + o],
-          [49, 10 - o],
-          [29 + o, 9 - o],
-          [28 + o, 7 - o * 0.5],
-        ].map(([u, v]) => new T.Vector2(x + u * co - v * sn, axis + u * sn + v * co));
-      loft(
-        [
-          [0, 0, 0.74],
-          [0, 19, 0.84],
-          [0.7, 21, 0.94],
-          [2, 22, 1.02],
-        ],
-        tooth,
-        4,
-      );
-      cap(tooth(2), 22, 4);
-    }
-    spindle = 0;
-    ring(
-      x,
-      axis,
-      [
-        [82, 45, 0.2],
-        [81.3, 46, 0.4],
-        [80.3, 46.6, 0.95],
-        [79, 45, 0.65],
-      ],
-      2,
-    );
-  }
-  let clearStart = indices.length;
-  cap(
-    window(1),
-    51.5,
-    7,
-    1,
-    reels.map((x) => circle(x, axis, 78)),
-  );
-  loft(
-    [
-      [1, 51.5, 1],
-      [4, 52.4, 1],
-      [9, 52.65, 1],
-    ],
-    window,
-    7,
-  );
-  let clearEnd = indices.length;
-  loft(
-    [
-      [0, 50, 0.25],
-      [0, 59, 0.55],
-      [1, 61, 0.88],
-      [2, 62, 1.05],
-      [4, 62.5, 1],
-    ],
-    guard,
-    1,
-  );
-  cap(guard(4), 62.5, 0, 1, ports(3));
-  for (let h of holes) {
-    loft(
-      [
-        [3, 62.5, 0.57],
-        [2, 63, 0.95],
-        [0.6, 62, 0.36],
-        [0, 60, 0.19],
-        [0, 2, 0.48],
-        [1, 0, 0.21],
-      ],
-      (r) => tapeHole(...h, r),
-      1,
-    );
-    loft(
-      [
-        [1, 61, 0.48],
-        [0.5, 60, 0.54],
-        [0, 58, 0.21],
-        [0, 23, 0.39],
-        [0, 8, 0.13],
-      ],
-      (r) => tapeHole(...h, r),
-      3,
-    );
-  }
-  // Along the lower edge the head and pinch rollers meet the tape.
-  // The three cut-outs and two outer guides share a short exposed run of oxide.
-  function insetBox(x, y, z, w, h, depth, k, gain) {
-    const poly = (i) => round(x - w / 2 + i, y - h / 2 + i, w - i * 2, h - i * 2, Math.min(w, h) * 0.07, 2);
-    loft(
-      [
-        [0, z, gain],
-        [0, z + depth, gain],
-      ],
-      poly,
-      k,
-    );
-    cap(poly(0), z + depth, k, gain);
-  }
-  for (let [x, w] of [
-    [288, 48],
-    [377, 84],
-    [500, 118],
-    [623, 84],
-    [712, 48],
-  ]) {
-    insetBox(x, 616, 0, w + 3, 4, 36, 3, 0.44);
-    insetBox(x - w / 2, 623, 0, 4, 12, 34, 3, 0.6);
-    insetBox(x + w / 2, 623, 0, 4, 12, 34, 3, 0.6);
-    insetBox(x, 622, 0, w + 4, 2, 18.5, 11, 1);
-    insetBox(x, 622, 18.5, w + 4, 2, 1.3, 2, 0.56);
-    insetBox(x, 622, 31, w + 4, 10, 2, 3, 0.56);
-    if (x === 500) insetBox(x, 619, 0, 58, 5, 21, 2, 0.74);
-  }
-  // Recessed Phillips screw heads, with individually oriented slots.
-  for (let [x, y] of screwPos) {
-    const z = x == 500 ? 62.5 : 50;
-    ring(
+    for (const [key, arr, len] of [
+      ['position', verts, 3],
+      ['normal', normals, 3],
+      ['style', style, 3],
+      ['uv', uv, 2],
+    ])
+      geometry.setAttribute(key, new T.Float32BufferAttribute(arr, len));
+    const indices = new Uint16Array(count);
+    for (let j = 0; j < count; j++) indices[j] = int();
+    geometry.setIndex(new T.BufferAttribute(indices, 1));
+    geometry.computeBoundingSphere();
+    // A pack can grow from the half-full design radius to 25 mm.
+    if (role.startsWith('pack')) geometry.boundingSphere.radius = 252;
+    shared.push({
+      name,
+      geometry,
+      section,
+      travel,
       x,
       y,
-      [
-        [25, z, 0.17],
-        [23, z + 1, 0.45],
-        [21, z + 1, 0.14],
-        [18, z + 0.5, 0.25],
-      ],
-      3,
-      1,
-      48,
-    );
-    ring(
-      x,
-      y,
-      [
-        [19, z + 0.1, 0.44],
-        [19, z + 1, 0.78],
-        [18.5, z + 2, 0.98],
-        [17, z + 3, 1.1],
-        [15.4, z + 3.45, 0.87],
-      ],
-      2,
-      1,
-      52,
-    );
-    let a = (x + y * 0.3) * 0.417,
-      cp = Math.cos(a),
-      sp = Math.sin(a);
-    const slot = (e) =>
-      [
-        [-3, -11],
-        [3, -11],
-        [3, -4],
-        [4, -3],
-        [11, -3],
-        [11, 3],
-        [4, 3],
-        [3, 4],
-        [3, 11],
-        [-3, 11],
-        [-3, 4],
-        [-4, 3],
-        [-11, 3],
-        [-11, -3],
-        [-4, -3],
-        [-3, -4],
-      ].map(([u, v]) => new T.Vector2(x + e * (u * cp - v * sp), y + e * (v * cp + u * sp)));
-    cap(circle(x, y, 15.4, 52), z + 3.45, 2, 0.88, [slot(1.05)]);
-    loft(
-      [
-        [1.05, z + 3.45, 0.75],
-        [0.85, z + 2, 0.28],
-        [0.75, z + 0.35, 0.1],
-      ],
-      slot,
-      2,
-    );
-    cap(slot(0.75), z + 0.35, 10);
+      z,
+      side,
+      role,
+      clear: style[0] === 7 || style[0] === 12,
+    });
   }
-  const geo = new T.BufferGeometry();
-  for (let [attr, arr, size] of [
-    ['position', verts, 3],
-    ['normal', normals, 3],
-    ['style', style, 3],
-    ['uv', tex, 2],
-  ])
-    geo.setAttribute(attr, new T.Float32BufferAttribute(arr, size));
-  geo.setIndex(indices);
-  geo.addGroup(0, clearStart, 0);
-  geo.addGroup(clearEnd, indices.length - clearEnd, 0);
-  geo.addGroup(clearStart, clearEnd - clearStart, 1);
-  return geo;
+  if (p !== bytes.byteLength) throw new Error('Niekompletny model kasety');
 }
+export const partsReady = decode();
+
 const vertexShader = `
- attribute vec3 style; uniform vec2 shift; uniform vec4 spools;
- varying vec3 vS, vN, vP, vWorld; varying vec2 vUV;
+ attribute vec3 style;
+ uniform vec2 shift;
+ uniform vec4 spools;
+ varying vec3 vS,vN,vP,vWorld;varying vec2 vUV;
  void main(){
   vec3 local=position,nn=normal;
-  if(style.z>.5){
-   float t=style.z<1.5?spools.z:spools.w;
-   vec2 pivot=vec2(style.z<1.5?-212.:212.,27.);
-   mat2 rotor=mat2(cos(t),sin(t),-sin(t),cos(t));
-   local.xy=pivot+rotor*(position.xy-pivot);
-   nn.xy=rotor*normal.xy;
+  if(style.x==6.){
+    float radius=style.z<0.?spools.x:spools.y;
+    float r=length(local.xy);
+    if(r>110.) local.xy*=max(98.05,r+radius-189.87364)/r;
+  }else if(style.x==11.){
+    // Outer tangent of two circles followed by the arc on the roller.
+    float n=floor(style.z*.5);
+    bool left=n<24.;
+    float i=left?n:47.-n;
+    float r=left?spools.x:spools.y;
+    vec2 d=vec2(-154.,275.);
+    float a=atan(d.y,d.x)+acos((r-41.)/length(d));
+    if(i>0.)a=mix(a,1.570796327,(i-1.)/22.);
+    vec2 normal=vec2(cos(a),-sin(a));
+    local.xy=(i==0.?vec2(-212.,27.):vec2(-366.,-248.))+normal*(i==0.?r:41.);
+    if(!left){local.x=-local.x;normal.x=-normal.x;}
+    nn=vec3(normal,0.);
   }
   vS=style;vN=normalMatrix*nn;vP=local;vUV=uv;
   vec4 mv=modelViewMatrix*vec4(local,1.);vWorld=mv.xyz;
@@ -451,22 +99,21 @@ const vertexShader = `
 const fragmentShader = `
  varying vec3 vS,vN,vP,vWorld;varying vec2 vUV;
  uniform sampler2D printMap; uniform vec4 spools;
- uniform vec3 tint;uniform float bright,brushedMetal;
+ uniform vec3 tint;uniform float bright,brushedMetal,opening;
  float band(float a,float b,float blur,float x){return smoothstep(a-blur,a+blur,x)*(1.-smoothstep(b-blur,b+blur,x));}
  float rnd(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
  float grain(vec2 p){vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rnd(i),rnd(i+vec2(1,0)),f.x),mix(rnd(i+vec2(0,1)),rnd(i+vec2(1,1)),f.x),f.y);}
  vec3 foil(float t){return .5+.5*cos(t+vec3(0.,2.0944,4.1888));}
  void main(){
   float k=floor(vS.x+.5),gain=vS.y;
-  vec2 p=vec2(vP.x+500.,315.-vP.y);
+  vec2 p=vec2(vUV.x*1000.,(1.-vUV.y)*630.);
   float ex=abs(p.x-500.);
   float ez=abs(vP.z);
-  bool port=ex<59.||abs(ex-123.)<42.||abs(ex-212.)<24.;
-  if(p.y>617.&&ez<32.&&port&&k==1.)discard;
-  vec3 N=normalize(vN), V=normalize(-vWorld);
-  float fleck=grain(p*1.52)-.5;
+  vec3 N=normalize(vN)*(gl_FrontFacing?1.:-1.), V=normalize(-vWorld);
+  vec2 surface=p+vP.z*vec2(.73,.41);
+  float fleck=grain(surface*1.52)-.5;
   float brush=grain(p*vec2(.024,1.9))-.5;
-  float dust=grain(p*vec2(1.8,1.12))-.5;
+  float dust=grain(surface*vec2(1.8,1.12))-.5;
   vec3 L=normalize(vec3(-.44,.63,.88));
   vec3 R=reflect(-V,N);
   float lambert=max(0.,dot(N,L));
@@ -486,7 +133,7 @@ const fragmentShader = `
   vec3 spec=refl;
   float alpha=1.;
   if(k==11.){
-   color=vec3(.118,.058,.044)*(.8+.41*sin(p.x*.028))+.012*brush;
+   color=vec3(.27,.115,.065)*(.91+.24*sin(p.x*.028))+.012*brush;
    spec=.22*refl+pow(abs(sin(p.x*.013+R.y)),13.)*.131;
   }else if(k==8.){
    // Diffuse print and angle-dependent thin-film lines.
@@ -522,6 +169,10 @@ const fragmentShader = `
    color*=light;
    spec=refl*(k==1.?.84:.19)+.15*fres+.12*strip*vec3(.8,.93,1.)+.18*line*caustic;
    if(k==1.)spec+=vec3(.32*pow(max(0.,dot(R,normalize(vec3(-.7,.1,-.44)))),8.));
+   if(ez>36.&&ez<42.&&ex<475.&&p.y>24.&&p.y<605.){
+    color=mix(color,tint*(.27+.34*marble+.16*caustic),.76);
+    spec*=.72;
+   }
    rough+=brush*.027;
   }else if(k==2.){
    float tool=sin(length(mod(p,vec2(928.,558.))-36.)*6.)*.05;
@@ -536,109 +187,165 @@ const fragmentShader = `
    color*=.74+.26*smoothstep(0.,35.,ez);
    spec=.22*refl+.085*soft;
   }else if(k==6.){
-   // The window glazing is stationary. Underneath, each changing tape
-   // pack reveals the metal backing plate and carries its own glints.
-   float side=step(500.+.5*(spools.x-spools.y),p.x);
-   vec2 q=vec2(p.x-mix(288.,712.,side),p.y-288.);
-   float radius=mix(spools.x,spools.y,side);
-   float turn=mix(spools.z,spools.w,side);
+   vec2 q=vP.xy;
    float dist=length(q);
-   float sd=dist-radius;
-   float aa=max(.85,fwidth(dist)*.64);
-   float height=(p.y-288.)/102.;
-   float angle=atan(q.y,q.x);
-   float phase=angle+turn;
-   vec3 backing=vec3(.49,.53,.535)+brush*.12+.03*cos(p.x*.081);
-   backing*=.72+.24*(1.-abs(height))+.06*sin(p.x*.017);
-   backing*=.55+.45*smoothstep(-3.,17.,sd);
-   float groove=.5+.5*cos(dist*1.94+.23*sin(phase*3.));
+   float phase=atan(q.y,q.x);
+   float turn=vS.z<0.?spools.z:spools.w;
+   float radius=vS.z<0.?spools.x:spools.y;
+   float groove=.5+.5*cos(dist*2.7+.17*sin(phase*3.));
    float spokes=pow(.5+.5*cos(phase*5.),7.);
-   float silver=pow(.5+.5*cos(angle*4.+.55),6.);
-   float wound=.028*groove+.028*grain(vec2(dist*.67,3.))+.065*spokes+.083*silver;
-   vec3 oxide=vec3(.113,.066,.059)+wound*vec3(1.,.823,.653);
-   oxide+=vec3(.28,.164,.062)*band(-6.,-3.,aa,sd);
-   oxide*=.66+.34*smoothstep(87.,117.,dist);
-   color=mix(oxide,backing,smoothstep(-aa,aa,sd));
-   color+=vec3(.46,.395,.27)*band(.9,3.55,aa,sd);
-   color+=vec3(.27,.29,.26)*band(7.,8.55,aa,sd);
-   color+=vec3(.017,.029,.039)+.018*cos(.021*p.x+vec3(0.,2.,4.));
-   color*=1.-.7*smoothstep(.57,1.04,abs(height));
-   color=mix(color,texture2D(printMap,vUV).rgb,1.-smoothstep(94.,96.,dist));
-   float tickHeight=abs(p.y-288.);
-   float tickX=p.x-410.;
-   float arc=band(407.,593.,1.2,p.x)*band(55.,57.,1.25,tickHeight);
-   float tick=band(408.,592.,1.,p.x)*band(44.,56.,1.,tickHeight)*
-     (1.-smoothstep(.7,1.83,abs(mod(tickX+22.5,45.)-22.5)));
-   tick=max(tick,band(408.,592.,1.,p.x)*band(49.,56.,1.,tickHeight)*
-     (1.-smoothstep(.5,1.65,abs(mod(tickX+4.5,9.)-4.5))));
-   color=mix(color,vec3(.98,.955,.86),max(tick,arc));
-   spec=.087*refl;rough*=.50;
+   float silver=pow(.5+.5*cos((phase+turn)*4.+.55),6.);
+   float wound=.045*groove+.038*grain(vec2(dist*.67,3.))+.082*spokes+.15*silver;
+   color=vec3(.141,.092,.085)+wound*vec3(1.,.823,.653);
+   color+=vec3(.35,.225,.083)*band(-6.,-3.,1.,dist-radius);
+   color*=.57+.43*light;
+   if(ez<18.5){
+      color=vec3(.23,.115,.073)+.024*brush;
+      spec=.56*refl+fres*.1;
+   }else spec=.075*refl;
+   rough*=.46;
+  }else if(k==5.){
+   color=vec3(.76,.44,.17)*light;spec=refl*vec3(1.,.78,.52);
+  }else if(k==12.){
+   float stripe=.58+.42*cos(.02*p.x+.021*p.y);
+   color=vec3(.53,.57,.6)+stripe*.16+.12*brush;
+   spec=.22*refl;alpha=mix(.12,.29,opening)+.07*sky;
+  }else if(k==13.){
+   float nap=grain(surface*3.7);
+   color=vec3(.87,.75,.56)*light+.25*fleck+.22*(nap-.5);spec=vec3(0.);
+  }else if(k==14.){
+   color=vec3(1.,.952,.835);spec=.05*refl;
+  }else if(k==15.){
+   color=vec3(.45,.48,.54)*light+brush*.11;spec=.42*refl;
   }else if(k==7.){
    vec3 rainbow=foil(a*6.2+b*4.8+.003*p.y);
    float sheen=pow(max(0.,cos(a*5.+b)),3.);
    float alphaL=strip*.16+line*.103+strip2*.125+sky*.19+sheen*.082;
-   color=.59*rainbow+.416;spec=vec3(.02);
-   alpha=.068+alphaL*1.14;
+   color=.47*rainbow+.38;spec=vec3(.02);
+   alpha=.064+alphaL*1.08+opening*.10;
   }else if(k==10.){color=vec3(.013,.012,.014);spec=vec3(.0);rough=0.;}
   else {color*=light;spec=refl*.23;}
+  if(k==4.&&ez>18.&&ez<19.1)color*=vec3(.24,.24,.25);
   vec3 c=(color+rough)*gain+spec*min(1.,gain*1.06);
   c+=vec3(.93,.975,1.)*flag*(k==7.?.44:k==1.?.22:k==9.?.13:k==8.?.034:.024);
   gl_FragColor=vec4(c*bright,alpha);
  }`;
-let shared;
 export function tape(d, index, logo, res) {
-  if (!shared) shared = buildGeometry();
   const group = new T.Group();
-  let materials = [],
-    textures = [];
-  const tint = new T.Color(d.shell).convertLinearToSRGB();
-  const wind = [new T.Vector4(), new T.Vector4()];
-  group.setWinding = ({ left, right, angleL, angleR }) => {
-    wind[0].set(left, right, angleL, angleR);
-    wind[1].set(right, left, -angleR, -angleL);
-  };
-  group.setWinding(winding());
   const brightness = { value: 1 },
-    shift = { value: new T.Vector2() };
-  function side(reverse) {
-    const map = new T.CanvasTexture(
+    shift = { value: new T.Vector2() },
+    spools = { value: new T.Vector4() },
+    opening = { value: 0 };
+  const tint = { value: new T.Color(d.shell).convertLinearToSRGB() };
+  const textures = [false, true].map((reverse) => {
+    const tex = new T.CanvasTexture(
       textureArt(d, index, logo, reverse, reverse ? Math.min(res, 1750) : res),
     );
-    map.anisotropy = 4;
-    textures.push(map);
-    const uniforms = {
-      shift,
-      spools: { value: wind[reverse ? 1 : 0] },
-      tint: { value: tint },
-      bright: brightness,
-      printMap: { value: map },
-      brushedMetal: { value: d.type === 'METAL' ? 1 : 0 },
-    };
-    const pair = [false, true].map(
-      (glass) =>
+    tex.anisotropy = 4;
+    return tex;
+  });
+  const mats = new Map();
+  function material(side, clear) {
+    const id = side * (clear ? 2 : 1);
+    if (!mats.has(id)) {
+      const uniforms = {
+        shift,
+        spools,
+        opening,
+        tint,
+        bright: brightness,
+        printMap: { value: textures[side === 1 ? 0 : 1] },
+        brushedMetal: { value: d.type === 'METAL' ? 1 : 0 },
+      };
+      mats.set(
+        id,
         new T.ShaderMaterial({
           vertexShader,
           fragmentShader,
           uniforms,
           side: T.DoubleSide,
-          transparent: glass,
-          depthWrite: !glass,
+          transparent: clear,
+          depthWrite: !clear,
           forceSinglePass: true,
         }),
-    );
-    materials.push(...pair);
-    const mesh = new T.Mesh(shared, pair);
-    if (reverse) mesh.rotation.y = Math.PI;
-    group.add(mesh);
+      );
+    }
+    return mats.get(id);
   }
-  side(false);
-  group.rear = () => {
-    if (group.children.length === 1) side(true);
+  const components = shared.map((spec) => {
+    const mesh = new T.Mesh(spec.geometry, material(spec.side, spec.clear));
+    mesh.name = spec.name;
+    mesh.position.set(spec.x, spec.y, spec.z);
+    mesh.userData = spec;
+    mesh.frustumCulled = false;
+    group.add(mesh);
+    return mesh;
+  });
+  group.setWinding = ({ left, right, angleL, angleR, guideAngle = 0 }) => {
+    spools.value.set(left, right, angleL, angleR);
+    for (const m of components) {
+      switch (m.userData.role) {
+        case 'hubL':
+        case 'packL':
+          m.rotation.z = angleL;
+          break;
+        case 'hubP':
+        case 'packP':
+          m.rotation.z = angleR;
+          break;
+        case 'rollerL':
+        case 'rollerP':
+          m.rotation.z = guideAngle;
+          break;
+      }
+    }
   };
+  let lastOpen = -1,
+    lastSection = -1;
+  group.assemble = (amount, section = 0) => {
+    if (lastOpen === amount && lastSection === section) return;
+    lastOpen = amount;
+    lastSection = section;
+    opening.value = amount;
+    // A screw clears the post before the two shells part. A slider can
+    // reverse this motion at any point without accumulating transforms.
+    const ramp = (a, b) => {
+      const t = T.MathUtils.clamp((amount - a) / (b - a), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+    const split = ramp(0.15, 1),
+      release = ramp(0, 0.29),
+      peel = ramp(0.12, 0.7);
+    let screw = 0;
+    for (const m of components) {
+      const o = m.userData;
+      m.position.set(o.x, o.y, o.z);
+      m.visible =
+        !section || o.section === section || (section === 3 && (o.section === 4 || o.section === 5));
+      if (section === 3) continue;
+      if (section === 4) m.position.x *= 0.32;
+      if (section === 8 && o.role === 'screw') {
+        m.position.x = (screw - 2) * 74;
+        m.position.y = 0;
+        m.rotation.z = screw++ * 0.55;
+        continue;
+      }
+      let travel = o.travel * split;
+      if (o.section === 7) travel += o.side * 116 * (peel - split);
+      if (o.role === 'screw') {
+        m.rotation.z = release * 6 * Math.PI;
+        travel = 785 * split + 375 * release;
+      }
+      m.position.z = o.z + travel;
+    }
+  };
+  group.assemble(0);
+  group.setWinding(winding());
+  group.radii = spools.value;
   group.luminance = brightness;
   group.shift = shift.value;
   group.release = () => {
-    materials.forEach((m) => m.dispose());
+    mats.forEach((m) => m.dispose());
     textures.forEach((t) => {
       t.dispose();
       t.image.width = 1;

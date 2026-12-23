@@ -20,6 +20,7 @@ export function winding(seconds = 0, duration = 0) {
     right,
     angleL: ((2 * length) / (full + left)) % tau,
     angleR: ((2 * length) / (core + right)) % tau,
+    guideAngle: (length / 41) % tau,
   };
 }
 

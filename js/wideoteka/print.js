@@ -13,7 +13,7 @@ export const screwPos = [
   [964, 36],
   [36, 594],
   [964, 594],
-  [500, 553],
+  [500, 543],
 ];
 export const reels = [288, 712],
   axis = 288;
