@@ -1,4 +1,4 @@
-// Load the latch when the library opens. Only playable tapes need motor audio.
+// Load the latch when the library opens. Load the motor on first interaction.
 const load = (name) =>
   fetch('assets/wideoteka/' + name + '.wav')
     .then((r) => (r.ok ? r.arrayBuffer() : null))
@@ -32,10 +32,9 @@ export function tapeAudio() {
         click.then((bytes) => {
           latch = sample(ctx, bytes);
         });
-        if (document.getElementById('film').hasAttribute('src'))
-          load('wind').then((bytes) => {
-            motor = sample(ctx, bytes);
-          });
+        load('wind').then((bytes) => {
+          motor = sample(ctx, bytes);
+        });
       }
       if (ctx.state === 'suspended' || ctx.state === 'interrupted') ctx.resume().catch(() => {});
       return !!latch;

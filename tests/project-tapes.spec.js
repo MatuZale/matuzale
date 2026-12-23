@@ -643,7 +643,8 @@ test('all tape sleeves share one size and T-120 format', async ({ page }) => {
   }
 });
 
-test('the art tape connects the existing cards to seven fixed CRT previews', async ({page}) => {
+test('the art tape connects the existing cards to seven fixed CRT previews offline', async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'onLine', { value: false }));
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?lang=pl');
   await page.locator('.project-tape--art').evaluate(el => el.click());
@@ -670,4 +671,77 @@ test('the art tape connects the existing cards to seven fixed CRT previews', asy
   await page.locator('.deck__library').click();
   await library.locator('a.brand').click();
   await expect(link).toBeFocused();
+});
+
+test('YouTube transport follows the player and locks on embedding errors', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/wideoteka.html');
+  await expect(page.locator('#grid button')).toHaveCount(7);
+  await expect(page.locator('script[src*="youtube"], #tube iframe')).toHaveCount(0);
+  // Model YouTube's asynchronous events without contacting it from the test server.
+  await page.evaluate(() => {
+    window.YT = { Player: class {
+      constructor(node, { events, videoId, playerVars }) {
+        window.player = this;
+        this.events = events;
+        this.videoId = videoId;
+        this.state = -1;
+        this.time = playerVars.start;
+        this.seeks = [];
+        node.replaceWith(document.createElement('iframe'));
+        queueMicrotask(() => events.onReady({ target: this }));
+      }
+      getDuration() { return this.state === -1 ? 0 : 240; }
+      getCurrentTime() { return this.time; }
+      getPlayerState() { return this.state; }
+      change(state) {
+        this.state = state;
+        this.events.onStateChange({ target: this, data: state });
+      }
+      playVideo() { this.change(1); }
+      pauseVideo() { this.change(2); }
+      seekTo(time) { this.seeks.push(time); this.time = time; }
+      setVolume(level) { this.level = level; }
+      isMuted() { return this.muted; }
+      mute() { this.muted = true; }
+      unMute() { this.muted = false; }
+      destroy() { this.destroyed = true; }
+    }};
+  });
+  const open = async n => {
+    await page.locator('#dots button').nth(n-1).click();
+    await page.locator('#open').click();
+    await expect(page.locator('#tube iframe')).toBeVisible();
+    await expect(page.locator('#play')).toBeDisabled();
+  };
+  await open(4);
+  expect(await page.evaluate(() => [window.player.videoId, window.player.time])).toEqual(['p64ENdqLyQU', 3]);
+  await page.evaluate(() => window.player.change(5));
+  await expect(page.locator('#total')).toHaveText(/,\d%$/);
+  await page.locator('#volume').press('Home');
+  expect(await page.evaluate(() => window.player.muted)).toBe(true);
+  await page.locator('#play').click();
+  await expect(page.locator('#elapsed')).toHaveText('00:03');
+  await page.evaluate(() => { window.player.time = 68; });
+  await expect(page.locator('#elapsed')).toHaveText('01:08');
+  await page.locator('#pause').click();
+  await page.locator('#reel-right').hover();
+  await page.mouse.down();
+  await expect(page.locator('#reel-right')).toHaveClass(/turning/);
+  await expect(page.locator('#elapsed')).not.toHaveText('01:08');
+  expect(await page.evaluate(() => window.player.seeks.length)).toBe(0);
+  await page.mouse.up();
+  expect(await page.evaluate(() => window.player.seeks.length)).toBe(1);
+  await expect(page.locator('#pause')).toHaveClass(/down/);
+  const position = await page.locator('#eject').boundingBox();
+  await page.locator('#eject').click();
+  await expect(page.locator('#tube iframe')).toHaveCount(0);
+  expect(await page.evaluate(() => window.player.destroyed)).toBe(true);
+  await open(3);
+  await page.evaluate(() => window.player.events.onError({ data: 150 }));
+  await expect(page.locator('#tube iframe')).toHaveCount(0);
+  await expect(page.locator('.piano button:disabled')).toHaveCount(4);
+  await expect(page.locator('#mode')).toHaveText('Tylko YouTube');
+  await expect(page.locator('#yt-out')).toHaveAttribute('href', /ekkTgy4-nQY/);
+  expect(await page.locator('#eject').boundingBox()).toEqual(position);
 });

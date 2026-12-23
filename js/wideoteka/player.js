@@ -2,6 +2,7 @@ import { winding, clock, drawFallback } from './transport.js';
 import { bindHold, heldPosition, traverseSeconds } from './hold.js';
 import { tapeAudio } from './audio.js';
 import { readout, percent, knob } from './panel.js';
+import { embed } from './youtube.js';
 import { createCRT } from './crt.js';
 
 const $ = (id) => document.getElementById(id);
@@ -20,6 +21,7 @@ export function createPlayer({ draw3D, release3D, reduced }) {
   let opts,
     source = 'empty',
     started = false,
+    cuedAt = 0,
     elapsed = 0,
     duration = 0,
     running = false,
@@ -32,6 +34,9 @@ export function createPlayer({ draw3D, release3D, reduced }) {
     hold = null,
     phaseL = 0,
     phaseR = 0,
+    yt = null,
+    destroyTube = null,
+    seekPending = null,
     loading = false,
     waitingNotice,
     volume = 0.65,
@@ -45,7 +50,11 @@ export function createPlayer({ draw3D, release3D, reduced }) {
     schedule();
   }
   function available() {
-    return !loading && duration > 0 && source === 'file' && film.readyState >= 1 && !film.error;
+    return (
+      !loading &&
+      duration > 0 &&
+      (source === 'youtube' ? !!yt : source === 'file' && film.readyState >= 1 && !film.error)
+    );
   }
   function ui() {
     const ready = available();
@@ -102,6 +111,19 @@ export function createPlayer({ draw3D, release3D, reduced }) {
     if (source === 'file') {
       if (Number.isFinite(film.duration) && film.duration > 0) duration = film.duration;
       elapsed = film.currentTime || 0;
+    } else if (source === 'youtube' && yt) {
+      const len = yt.getDuration();
+      if (len > 0) duration = len;
+      if (!started) {
+        elapsed = cuedAt;
+        return;
+      }
+      const at = yt.getCurrentTime() || 0;
+      if (seekPending) {
+        if (Math.abs(at - seekPending.to) > 0.3 && performance.now() < seekPending.until) return;
+        seekPending = null;
+      }
+      elapsed = yt.getPlayerState() === 0 ? duration : at;
     }
   }
   function tick(time) {
@@ -128,11 +150,12 @@ export function createPlayer({ draw3D, release3D, reduced }) {
       $('simple').hidden = ok;
       if (!ok) drawFallback($('simple'), opts.cover, state, zoomed);
     }
-    if (running || hold) schedule();
+    if (running || hold || seekPending) schedule();
   }
   function pause() {
     if (!available()) return;
     if (source === 'file') film.pause();
+    if (source === 'youtube' && yt) yt.pauseVideo();
     if (!hold) sampleFilm();
     setRun(false);
     redraw();
@@ -180,6 +203,17 @@ export function createPlayer({ draw3D, release3D, reduced }) {
     audio.off(commit && !document.hidden);
 
     if (commit && source === 'file' && film.readyState > 0) film.currentTime = elapsed;
+    if (commit && source === 'youtube' && yt) {
+      // One seek on release, so a held key never floods the remote player.
+      if (!started) {
+        cuedAt = elapsed;
+        yt.cueVideoById({ videoId: new URL(opts.youtube).searchParams.get('v'), startSeconds: elapsed });
+      } else {
+        seekPending = { to: elapsed, until: performance.now() + 1650 };
+        yt.seekTo(elapsed, true);
+        yt.pauseVideo();
+      }
+    }
     setRun(false);
     redraw();
   }
@@ -197,23 +231,36 @@ export function createPlayer({ draw3D, release3D, reduced }) {
       film.play().catch(() => {
         if (source === 'file') $('status').textContent = 'Błąd odtwarzania';
       });
+    else if (source === 'youtube' && yt) {
+      seekPending = null;
+      $('status').textContent = '';
+      yt.playVideo();
+    }
   }
   function cleanup() {
     clearTimeout(waitingNotice);
     stopHold(null, false);
     releaseAll();
     audio.off(false);
+    if (destroyTube) {
+      destroyTube();
+      destroyTube = null;
+    }
+    yt = null;
+    seekPending = null;
     loading = false;
     phaseL = phaseR = 0;
     source = 'empty';
     started = false;
     running = false;
+    cuedAt = 0;
     crt.disconnect();
     film.pause();
     film.removeAttribute('src');
     film.removeAttribute('poster');
     film.load();
     film.hidden = true;
+    $('tube').hidden = true;
     $('frame').hidden = false;
     elapsed = duration = tiltX = tiltY = 0;
   }
@@ -230,12 +277,61 @@ export function createPlayer({ draw3D, release3D, reduced }) {
   function syncVolume() {
     film.volume = volume;
     film.muted = volume === 0;
+    if (yt) {
+      yt.setVolume(Math.round(volume * 100));
+      if (volume === 0) yt.mute();
+      else if (yt.isMuted()) yt.unMute();
+    }
     audio.volume(volume);
   }
   knob((v) => {
     volume = v;
     syncVolume();
   });
+  function startTube() {
+    loading = true;
+    source = 'youtube';
+    currentLabel = 'Ładowanie filmu';
+    $('frame').hidden = true;
+    $('tube').hidden = false;
+    ui();
+    redraw();
+    destroyTube = embed($('tube'), opts.youtube, {
+      ready(player, start) {
+        yt = player;
+        cuedAt = start;
+        duration = player.getDuration();
+        elapsed = start;
+        loading = false;
+        currentLabel = 'YouTube';
+        syncVolume();
+        ui();
+        redraw();
+      },
+      change(state) {
+        if (hold) {
+          if (state === 1) yt.pauseVideo();
+          return;
+        }
+        if (seekPending && state === 1) {
+          yt.pauseVideo();
+          return;
+        }
+        if (state === 1) $('status').textContent = '';
+        setRun(state === 1);
+        redraw();
+      },
+      blocked() {
+        loading = false;
+        setRun(false);
+        $('status').textContent = 'Naciśnij PLAY';
+      },
+      error(code) {
+        if ([101, 150].includes(code)) unavailable('Tylko YouTube', 'Kliknij logo');
+        else unavailable('Film niedostępny', 'Kliknij logo');
+      },
+    });
+  }
   $('play').onclick = () => {
     audio.clack(false);
     play();
@@ -278,6 +374,12 @@ export function createPlayer({ draw3D, release3D, reduced }) {
       waitingNotice = setTimeout(() => {
         if (loading && source === 'file') $('status').textContent = 'Wczytuję oryginał…';
       }, 5000);
+    } else if (
+      opts.youtube &&
+      ['http:', 'https:'].includes(location.protocol) &&
+      navigator.onLine !== false
+    ) {
+      startTube();
     } else unavailable(opts.youtube ? 'Tylko YouTube' : 'Kadr');
     display();
     redraw();

@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#101113">
 <title>Wideoteka · Matuzale</title>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<!-- External links. Only the local preview supplies playback sources. -->
+<!-- Load YouTube only when a linked cassette is opened. -->
 <script id="filmy">
 window.MatuzaleVideos = {
   "Iryzacja":  "https://www.youtube.com/watch?v=x2dBBjkYjmY",
@@ -112,6 +112,7 @@ window.MatuzaleVideos = {
     <div class="media">
       <img id="frame" alt="" draggable="false"><video id="film" playsinline preload="metadata" hidden></video>
       <canvas id="phosphor" hidden aria-hidden="true"></canvas>
+      <div id="tube" hidden></div>
     </div>
     <section class="recorder" aria-label="Mechanizm kasety">
       <div class="readout"><span id="mode" role="status">Wczytywanie</span><span id="status" role="status"></span></div>

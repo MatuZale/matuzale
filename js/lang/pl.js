@@ -131,7 +131,7 @@ export const PL = {
   "ww.text": "Prywatne narzędzie, które zamienia przychodzące wiadomości i dokumenty PDF w uporządkowane wpisy. Łączy skrzynkę pocztową, odczyt dokumentów i wspólny arkusz, ograniczając powtarzalne przepisywanie informacji między nimi.",
   "ww.detail": "Mały panel webowy zbiera sterowanie przetwarzaniem i ostatnią aktywność. Projekt pozostaje prywatny; tutaj pokazuję jedynie ogólny przebieg pracy.",
   "bentosCard.detail": "Dashboard zamienia duże eksporty satelitarne w warstwy mapy, oś czasu i wykresy dla punktów. Publiczne demo pokazuje dane satelitarne i modelowe; odczyty boi są jeszcze symulowane.",
-  "art.detail": "Odwróć jedną z 36 kart, żeby zobaczyć równania, albo wybierz kasetę z kadrem animacji. Kliknij logo YouTube, żeby obejrzeć film.",
+  "art.detail": "Odwróć jedną z 36 kart, żeby zobaczyć równania, albo wybierz kasetę i naciśnij PLAY. Jeśli film działa tylko na YouTube, kliknij logo.",
   "coldchain.detail": "Napisany w Pythonie i opublikowany na PyPI. Asystent odpytuje narzędzia analizujące odczyty, a przetwarzanie danych odbywa się na lokalnym komputerze.",
   "finance.detail": "Ważna jest też mniej efektowna część: nietypowe kodowania, polski zapis liczb i niespójne eksporty. Python przygotowuje dane; CLI i Streamlit dają dwa sposoby ich przeglądania.",
   "aws.detail": "S3, Lambda, Glue, Athena i Metabase tworzą drogę danych, oskryptowaną w boto3. PCA, t-SNE i HDBSCAN pozwalają oglądać ten sam zbiór z różnych stron.",
