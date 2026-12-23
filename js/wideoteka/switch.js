@@ -1,3 +1,4 @@
+import { english } from './language.js';
 // In the portfolio, let the parent open its existing card collection.
 export function connectCollections() {
   const header = document.querySelector('body > header');
@@ -5,7 +6,7 @@ export function connectCollections() {
   const back = document.createElement('a');
   back.className = 'brand';
   back.href = './index.html#art';
-  back.title = back.ariaLabel = 'Wróć do portfolio';
+  back.title = back.ariaLabel = english ? 'Back to portfolio' : 'Wróć do portfolio';
   back.innerHTML = '<svg><use href="#i-left"/></svg>' + brand.innerHTML;
   brand.replaceWith(back);
   function go(event, name, url) {

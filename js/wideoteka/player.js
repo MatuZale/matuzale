@@ -1,3 +1,4 @@
+import { english } from './language.js';
 import { winding, clock, drawFallback } from './transport.js';
 import { bindHold, heldPosition, traverseSeconds } from './hold.js';
 import { tapeAudio } from './audio.js';
@@ -76,11 +77,19 @@ export function createPlayer({ draw3D, release3D, reduced }) {
       $(key).disabled = !ready || (key === 'pause' && !running && !started);
       document.querySelector('[data-light="' + key + '"]').classList.toggle('lit', active);
     }
-    $('play').title = $('play').ariaLabel = ready ? 'Odtwórz film' : currentLabel;
+    $('play').title = $('play').ariaLabel = ready
+      ? english
+        ? 'Play video'
+        : 'Odtwórz film'
+      : currentLabel;
     $('mode').textContent = hold
       ? hold.direction < 0
-        ? '◀◀ Przewijanie'
-        : 'Przewijanie ▶▶'
+        ? english
+          ? '◀◀ Rewinding'
+          : '◀◀ Przewijanie'
+        : english
+          ? 'Fast forward ▶▶'
+          : 'Przewijanie ▶▶'
       : currentLabel;
     $('mode').classList.toggle('playing', running || !!hold);
     $('counter-mode').textContent = !ready ? (loading ? 'LOAD' : 'STOP') : started ? 'TIME' : 'TAPE';
@@ -229,7 +238,7 @@ export function createPlayer({ draw3D, release3D, reduced }) {
     releaseAll();
     if (source === 'file')
       film.play().catch(() => {
-        if (source === 'file') $('status').textContent = 'Błąd odtwarzania';
+        if (source === 'file') $('status').textContent = english ? 'Playback error' : 'Błąd odtwarzania';
       });
     else if (source === 'youtube' && yt) {
       seekPending = null;
@@ -291,7 +300,7 @@ export function createPlayer({ draw3D, release3D, reduced }) {
   function startTube() {
     loading = true;
     source = 'youtube';
-    currentLabel = 'Ładowanie filmu';
+    currentLabel = english ? 'Loading video' : 'Ładowanie filmu';
     $('frame').hidden = true;
     $('tube').hidden = false;
     ui();
@@ -324,11 +333,19 @@ export function createPlayer({ draw3D, release3D, reduced }) {
       blocked() {
         loading = false;
         setRun(false);
-        $('status').textContent = 'Naciśnij PLAY';
+        $('status').textContent = english ? 'Press PLAY' : 'Naciśnij PLAY';
       },
       error(code) {
-        if ([101, 150].includes(code)) unavailable('Tylko YouTube', 'Kliknij logo');
-        else unavailable('Film niedostępny', 'Kliknij logo');
+        if ([101, 150].includes(code))
+          unavailable(
+            english ? 'YouTube only' : 'Tylko YouTube',
+            english ? 'Click the logo' : 'Kliknij logo',
+          );
+        else
+          unavailable(
+            english ? 'Video unavailable' : 'Film niedostępny',
+            english ? 'Click the logo' : 'Kliknij logo',
+          );
       },
     });
   }
@@ -354,7 +371,7 @@ export function createPlayer({ draw3D, release3D, reduced }) {
     if (!opts.cover.complete) opts.cover.addEventListener('load', redraw, { once: true });
     setZoom(false);
     $('frame').src = opts.poster;
-    $('frame').alt = 'Kadr z filmu „' + opts.title + '”';
+    $('frame').alt = english ? 'Still from ' + opts.title : 'Kadr z filmu „' + opts.title + '”';
     $('d-title').textContent = opts.title;
     $('d-meta').textContent = opts.series + '  ·  ' + opts.time + '  ·  1080p';
     $('copy').textContent = opts.description;
@@ -364,7 +381,7 @@ export function createPlayer({ draw3D, release3D, reduced }) {
     if (opts.src) {
       crt.connect();
       source = 'file';
-      currentLabel = 'Ładowanie filmu';
+      currentLabel = english ? 'Loading video' : 'Ładowanie filmu';
       film.hidden = false;
       film.poster = opts.poster;
       loading = true;
@@ -372,7 +389,8 @@ export function createPlayer({ draw3D, release3D, reduced }) {
       film.src = opts.src;
       film.preload = 'auto';
       waitingNotice = setTimeout(() => {
-        if (loading && source === 'file') $('status').textContent = 'Wczytuję oryginał…';
+        if (loading && source === 'file')
+          $('status').textContent = english ? 'Loading original…' : 'Wczytuję oryginał…';
       }, 5000);
     } else if (
       opts.youtube &&
@@ -380,7 +398,10 @@ export function createPlayer({ draw3D, release3D, reduced }) {
       navigator.onLine !== false
     ) {
       startTube();
-    } else unavailable(opts.youtube ? 'Tylko YouTube' : 'Kadr');
+    } else
+      unavailable(
+        opts.youtube ? (english ? 'YouTube only' : 'Tylko YouTube') : english ? 'Still frame' : 'Kadr',
+      );
     display();
     redraw();
   }
@@ -432,23 +453,30 @@ export function createPlayer({ draw3D, release3D, reduced }) {
       film.currentTime = last.elapsed;
     duration = film.duration;
     if (!Number.isFinite(duration) || duration <= 0) {
-      unavailable('Brak filmu');
+      unavailable(english ? 'No video' : 'Brak filmu');
       return;
     }
     loading = false;
     clearTimeout(waitingNotice);
     $('status').textContent = '';
-    currentLabel = 'Oryginał';
+    currentLabel = english ? 'Original' : 'Oryginał';
     ui();
     redraw();
   });
   film.addEventListener('error', () => {
-    if (source === 'file' && detail.open && film.hasAttribute('src')) unavailable('Film niedostępny');
+    if (source === 'file' && detail.open && film.hasAttribute('src'))
+      unavailable(english ? 'Video unavailable' : 'Film niedostępny');
   });
   function setZoom(v) {
     zoomed = v;
     tiltX = tiltY = 0;
-    const label = v ? 'Pokaż całą kasetę' : 'Powiększ szpule';
+    const label = v
+      ? english
+        ? 'Show full cassette'
+        : 'Pokaż całą kasetę'
+      : english
+        ? 'Zoom in on reels'
+        : 'Powiększ szpule';
     face.classList.toggle('expanded', v);
     $('machine-view').setAttribute('aria-pressed', String(v));
     $('machine-view').ariaLabel = label;

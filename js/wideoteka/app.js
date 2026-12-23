@@ -1,3 +1,4 @@
+import { english, localizeLibrary } from './language.js';
 import { setupIdent } from './ident.js';
 import { createBackdrop } from './ascii.js';
 import { createPlayer } from './player.js';
@@ -96,6 +97,7 @@ function youtubeLink(i) {
     return '';
   }
 }
+localizeLibrary(library);
 library.forEach((d, i) => {
   // All captions share a grid cell. Reserve exactly the tallest text at this width.
   const spacer = document.createElement('span');
@@ -121,9 +123,9 @@ library.forEach((d, i) => {
   desc.textContent = d.title;
   if (youtubeLink(i)) {
     const tag = document.createElement('i');
-    tag.setAttribute('aria-label', 'Dostępny w YouTube');
+    tag.setAttribute('aria-label', english ? 'Available on YouTube' : 'Dostępny w YouTube');
     tag.setAttribute('role', 'img');
-    tag.title = 'Dostępny w YouTube';
+    tag.title = english ? 'Available on YouTube' : 'Dostępny w YouTube';
     desc.append(tag);
   }
   time.textContent = d.time;
@@ -156,30 +158,45 @@ function caption() {
     document.createElement('b'),
     '1080p',
   );
-  $('inspect').ariaLabel = (zoom ? 'Oddal' : 'Wybierz') + ' kasetę ' + d.title;
+  $('inspect').ariaLabel =
+    (english ? (zoom ? 'Zoom out of ' : 'Select ') : (zoom ? 'Oddal' : 'Wybierz') + ' kasetę ') + d.title;
   $('inspect').removeAttribute('title');
   const video = youtubeLink(selected);
   for (const a of [$('yt-main'), $('yt-out')]) {
     a.hidden = !video;
     if (video) {
       a.href = video;
-      a.title = a.ariaLabel = 'Otwórz „' + d.title + '” w YouTube (nowa karta)';
+      a.title = a.ariaLabel = english
+        ? 'Watch ' + d.title + ' on YouTube (new tab)'
+        : 'Otwórz „' + d.title + '” w YouTube (nowa karta)';
     } else a.removeAttribute('href');
   }
 
-  $('open').querySelector('span').textContent = 'Wybierz kasetę';
+  $('open').querySelector('span').textContent = english ? 'Select tape' : 'Wybierz kasetę';
   icons($('open'), 'tape');
   $('hint').textContent = macro
-    ? 'Przeciągnij, aby obejrzeć detale'
+    ? english
+      ? 'Drag to see details'
+      : 'Przeciągnij, aby obejrzeć detale'
     : zoom
       ? reduced.matches
-        ? 'Kliknij, aby oddalić'
-        : 'Przeciągnij, aby obracać kasetę'
+        ? english
+          ? 'Click to zoom out'
+          : 'Kliknij, aby oddalić'
+        : english
+          ? 'Drag to rotate the tape'
+          : 'Przeciągnij, aby obracać kasetę'
       : touch.matches
-        ? 'Przesuń, aby zmienić kasetę'
+        ? english
+          ? 'Swipe to change tapes'
+          : 'Przesuń, aby zmienić kasetę'
         : reduced.matches
-          ? 'Wybierz kasetę strzałkami'
-          : 'Porusz kursorem, aby przechylić kasetę';
+          ? english
+            ? 'Use the arrows to select a tape'
+            : 'Wybierz kasetę strzałkami'
+          : english
+            ? 'Move the pointer to tilt the tape'
+            : 'Porusz kursorem, aby przechylić kasetę';
   dots.forEach((el, i) => el.setAttribute('aria-current', String(i === selected)));
 }
 function measureShelf() {
@@ -658,7 +675,13 @@ $('screen').onclick = async () => {
 document.addEventListener('fullscreenchange', () => {
   let full = !!document.fullscreenElement;
   icons($('screen'), full ? 'contract' : 'expand');
-  $('screen').title = $('screen').ariaLabel = full ? 'Opuść pełny ekran' : 'Pełny ekran';
+  $('screen').title = $('screen').ariaLabel = full
+    ? english
+      ? 'Exit full screen'
+      : 'Opuść pełny ekran'
+    : english
+      ? 'Full screen'
+      : 'Pełny ekran';
   layout();
 });
 const assembly = createAssembly({

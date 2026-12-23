@@ -1,3 +1,4 @@
+import { english, translateUI } from './language.js';
 import * as T from './three.module.min.js';
 import { winding } from './transport.js';
 import { bindHold, heldPosition, traverseSeconds } from './hold.js';
@@ -87,6 +88,20 @@ const sections = [
     1,
   ],
 ];
+if (english)
+  [
+    ['Shell B', 'The back half of the shell positions the reel hubs and encloses the mechanism.'],
+    ['Liners', 'Two thin liners reduce friction between the tape packs and the shell.'],
+    ['Reels', 'Hold a reel or an arrow to wind the tape. This demo leaves the video position unchanged.'],
+    ['Guides', 'The rollers and steel guides keep the tape aligned with the head.'],
+    ['Pad', 'A leaf spring presses the felt pad against the tape. A metal shield sits behind it.'],
+    ['Shell A', 'The window and scale show how much tape is left on each reel.'],
+    ['Labels', 'Each face has its own printed label with a cutout for the cassette window.'],
+    ['Screws', 'Four corner screws and a fifth near the head hold the shell together.'],
+  ].forEach(([name, description], i) => {
+    sections[i][0] = name;
+    sections[i][1] = description;
+  });
 const $ = (id) => document.getElementById(id);
 const clamp = (a, b, c) => Math.max(b, Math.min(c, a));
 const icon = (name) => '<svg aria-hidden="true"><use href="#i-' + name + '"/></svg>';
@@ -129,6 +144,8 @@ export function createAssembly({ stage, reduced, invalidate, layout, prepare, re
   const bar = stage.nextElementSibling,
     map = $('parts-map'),
     lines = map.querySelector('svg');
+  translateUI(button);
+  translateUI(bar);
   const gallery = document.querySelectorAll('body > header .modes, #shrink, #deck > .info, #deck > footer');
   const picker = $('inspect'),
     slider = $('separate');
@@ -141,7 +158,7 @@ export function createAssembly({ stage, reduced, invalidate, layout, prepare, re
     const marker = document.createElement('button');
     marker.className = 'part-tag';
     marker.innerHTML = '<b>' + num(i + 1) + '</b><span>' + title + '</span>';
-    marker.ariaLabel = 'Pokaż osobno · ' + title;
+    marker.ariaLabel = (english ? 'Inspect · ' : 'Pokaż osobno · ') + title;
     marker.title = title;
     marker.onclick = () => select(i + 1, true);
     const line = document.createElementNS(lines.namespaceURI, 'path');
@@ -178,7 +195,7 @@ export function createAssembly({ stage, reduced, invalidate, layout, prepare, re
     original,
     trialState;
   function refreshReadout() {
-    const value = (trialState.fraction * 100).toFixed(1).replace('.', ',') + '%';
+    const value = (trialState.fraction * 100).toFixed(1).replace('.', english ? '.' : ',') + '%';
     if ($('trial-read').value !== value) $('trial-read').value = value;
   }
   function beginTrial(direction, button) {
@@ -271,7 +288,9 @@ export function createAssembly({ stage, reduced, invalidate, layout, prepare, re
     $('part-title').textContent = row ? num(section) + '  /  ' + row[0] : title;
     $('part-info').textContent = row
       ? row[1]
-      : 'Wybierz część, żeby obejrzeć ją z bliska. Przeciągnij, żeby obrócić model.';
+      : english
+        ? 'Pick a part for a closer look. Drag to rotate the model.'
+        : 'Wybierz część, żeby obejrzeć ją z bliska. Przeciągnij, żeby obrócić model.';
     $('whole').setAttribute('aria-pressed', String(!section));
     $('spacing').hidden = section === 3;
     $('spacing').classList.toggle('inactive', !!section);
@@ -294,7 +313,8 @@ export function createAssembly({ stage, reduced, invalidate, layout, prepare, re
     if (slider.value === String(n) && slider.style.getPropertyValue('--pos')) return;
     slider.value = n;
     $('part-value').value = n + '%';
-    slider.style.setProperty('--pos', n + '%');
+    slider.style.setProperty('--pos', 'calc(' + n + '% + ' + (16 - 0.32 * n) + 'px)');
+    slider.style.setProperty('--spin', n * 7.2 + 'deg');
   }
   // One reversible timeline for the camera, neighbours, controls and hardware.
   // Manual spacing stays independent once we reach the workbench.
@@ -331,6 +351,7 @@ export function createAssembly({ stage, reduced, invalidate, layout, prepare, re
     const prepared = prepare();
     if (!prepared) return;
     ({ model, title, audio, original, shelf } = prepared);
+    audio.prime();
     trialState = original;
     active = true;
     closing = false;
@@ -339,7 +360,9 @@ export function createAssembly({ stage, reduced, invalidate, layout, prepare, re
     document.body.classList.add('exploded');
     for (const el of gallery) el.inert = true;
     bar.hidden = false;
-    picker.ariaLabel = 'Obracaj model. Wybierz część, aby obejrzeć ją osobno.';
+    picker.ariaLabel = english
+      ? 'Rotate the model. Select a part to inspect it.'
+      : 'Obracaj model. Wybierz część, aby obejrzeć ją osobno.';
     select(0);
     sizeBar();
     updateSlider();
@@ -381,6 +404,7 @@ export function createAssembly({ stage, reduced, invalidate, layout, prepare, re
   }
   function close() {
     if (!active || closing) return;
+    audio.prime();
     stopTrial();
     drag = null;
     closing = true;
@@ -453,6 +477,7 @@ export function createAssembly({ stage, reduced, invalidate, layout, prepare, re
     }
     if (trial && advanceTrial()) stopTrial();
     model.setWinding(section === 3 ? trialState : original);
+    const before = open;
     if (flight) {
       const f = flight;
       const t = f.ms && !reduced.matches ? clamp((time - f.clock) / f.ms, 0, 1) : 1;
@@ -462,6 +487,7 @@ export function createAssembly({ stage, reduced, invalidate, layout, prepare, re
       if (t === 1) {
         flight = null;
         if (closing) {
+          audio.hardware(before, open);
           updateSlider();
           done();
           return;
@@ -472,6 +498,7 @@ export function createAssembly({ stage, reduced, invalidate, layout, prepare, re
       open = T.MathUtils.lerp(from, target, t);
       if (t === 1) duration = 0;
     } else open = target;
+    audio.hardware(before, open);
     updateSlider();
     const ease = (v, t) => (reduced.matches || drag || Math.abs(t - v) < 0.002 ? t : v + (t - v) * 0.2);
     yaw = ease(yaw, turn);
@@ -675,6 +702,8 @@ export function createAssembly({ stage, reduced, invalidate, layout, prepare, re
       travel = 1;
       lighting();
     }
+    audio.prime();
+    audio.hardware(open, +slider.value / 100);
     open = target = from = +slider.value / 100;
     duration = 0;
     updateSlider();

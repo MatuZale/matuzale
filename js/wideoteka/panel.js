@@ -1,3 +1,4 @@
+import { english } from './language.js';
 // Fixed-width, seven-segment phosphors behind a smoked window. Text alternatives
 // stay available even when an entire readout is drawn as a single vector.
 const segments = [
@@ -10,7 +11,7 @@ const segments = [
   'M2 13.5L4 12H12L14 13.5L12 15H4Z',
 ];
 const masks = [63, 6, 91, 79, 102, 109, 125, 7, 127, 111];
-export const percent = (n) => (n / 10).toFixed(1).replace('.', ',') + '%';
+export const percent = (n) => (n / 10).toFixed(1).replace('.', english ? '.' : ',') + '%';
 export function readout(node, text) {
   if (node.dataset.value === text) return;
   node.dataset.value = text;
@@ -20,6 +21,11 @@ export function readout(node, text) {
     lit = '',
     unlit = '';
   for (const c of text.endsWith('%') ? text.padStart(6, ' ') : text) {
+    if (c === '.') {
+      lit += '<path d="M' + pen + ' 23h3.4v4H' + pen + 'Z"/>';
+      pen += 6;
+      continue;
+    }
     if (c === ',') {
       lit += '<path d="M' + pen + ' 23h3.4v4l-2.8 3H' + (pen - 1) + 'l1-3H' + pen + 'Z"/>';
       pen += 6;
@@ -69,8 +75,12 @@ export function knob(onLevel) {
     control.setAttribute('aria-valuenow', level);
     control.setAttribute('aria-valuetext', level + '%');
     control.title = level
-      ? 'Głośność ' + level + '% · przeciągnij lub kliknij, aby wyciszyć'
-      : 'Kliknij, aby włączyć dźwięk';
+      ? (english ? 'Volume ' : 'Głośność ') +
+        level +
+        (english ? '% · drag or click to mute' : '% · przeciągnij lub kliknij, aby wyciszyć')
+      : english
+        ? 'Click to unmute'
+        : 'Kliknij, aby włączyć dźwięk';
     control.classList.toggle('silent', level === 0);
     if (level > 0) saved = level;
     onLevel(level / 100);

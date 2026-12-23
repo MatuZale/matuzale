@@ -4,6 +4,7 @@ const load = (name) =>
     .then((r) => (r.ok ? r.arrayBuffer() : null))
     .catch(() => null);
 const click = load('click');
+const parts = load('mechanism');
 function sample(ctx, bytes) {
   if (!bytes) return null;
   const pcm = new DataView(bytes);
@@ -16,6 +17,9 @@ export function tapeAudio() {
   let ctx,
     motor,
     latch,
+    mechanism,
+    turnTime = -1,
+    latchTime = -1,
     master,
     loop,
     level = 0.65;
@@ -29,6 +33,9 @@ export function tapeAudio() {
         master = ctx.createGain();
         master.gain.value = level;
         master.connect(ctx.destination);
+        parts.then((bytes) => {
+          mechanism = sample(ctx, bytes);
+        });
         click.then((bytes) => {
           latch = sample(ctx, bytes);
         });
@@ -53,6 +60,38 @@ export function tapeAudio() {
       gain.disconnect();
     };
     return { source, gain: gain.gain };
+  }
+  // The sprite contains six short screwdriver strokes, the two shell snaps
+  // and a final seating tick in 125 ms slots. Trigger off actual displacement,
+  // so dragging, dropped frames or reversing never leave a queued soundtrack.
+  function hardware(before, after) {
+    if (before === after || !level || !mechanism || document.hidden || ctx.state !== 'running') return;
+    const time = ctx.currentTime,
+      opening = after > before;
+    function play(slot, rate, amp) {
+      const { source, gain } = voice(mechanism);
+      source.playbackRate.value = rate;
+      gain.value = amp;
+      source.start(time, slot / 8, 1 / 8);
+    }
+    const crosses = (at) => (opening ? before < at && after >= at : before >= at && after < at);
+    // The clips release just as the first gap appears in the casing.
+    if (crosses(0.185) && time - latchTime > 0.078) {
+      latchTime = time;
+      play(opening ? 6 : 7, opening ? 1.01 : 0.95, 0.82);
+    }
+    if (time - turnTime < 0.029 || time - latchTime < 0.029) return;
+    if (!opening && crosses(0.016)) {
+      turnTime = time;
+      play(8, 0.95, 0.76);
+      return;
+    }
+    const teeth = [0.008, 0.061, 0.099, 0.134, 0.166, 0.201, 0.24, 0.286];
+    const hit = teeth.findIndex(crosses);
+    if (hit < 0) return;
+    const n = opening ? hit : teeth.length - 1 - hit;
+    turnTime = time;
+    play(n % 6, (opening ? 0.87 : 1.04) + n * 0.023, 0.6 + (n % 3) * 0.06);
   }
   function clack(full = true) {
     if (!prime()) return;
@@ -94,5 +133,5 @@ export function tapeAudio() {
     level = v;
     if (master) master.gain.setTargetAtTime(v, ctx.currentTime, 0.01);
   }
-  return { prime, wind, off, update, clack, volume };
+  return { prime, wind, off, update, clack, volume, hardware };
 }
