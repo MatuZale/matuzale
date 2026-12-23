@@ -9,12 +9,12 @@ const mime = {
   '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.webp': 'image/webp',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif',
   '.ico': 'image/x-icon', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf',
-  '.mp4': 'video/mp4', '.webm': 'video/webm', '.pdf': 'application/pdf',
+  '.wav': 'audio/wav', '.mp4': 'video/mp4', '.webm': 'video/webm', '.pdf': 'application/pdf',
 };
 function publicFile(path) {
   const parts = path.split('/');
   if (parts.some(part => !part || part.startsWith('.') || /[\\\0%]/.test(part))) return false;
-  if (['index.html', 'cards.html', '404.html', 'cv/resume.html'].includes(path)) return true;
+  if (['index.html', 'cards.html', 'wideoteka.html', '404.html', 'cv/resume.html'].includes(path)) return true;
   return ['assets', 'css', 'js'].includes(parts[0]) && Boolean(mime[extname(path)]);
 }
 

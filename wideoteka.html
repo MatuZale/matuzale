@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pl" data-theme="dark">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101113">
+<title>Wideoteka · Matuzale</title>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- External links. Only the local preview supplies playback sources. -->
+<script id="filmy">
+window.MatuzaleVideos = {
+  "Iryzacja":  "https://www.youtube.com/watch?v=x2dBBjkYjmY",
+  "Rozkwit":   "",
+  "Thorn":     "https://www.youtube.com/watch?v=ekkTgy4-nQY",
+  "Przesmyk":  "https://www.youtube.com/watch?v=p64ENdqLyQU&t=3s",
+  "Pięć barw": "",
+  "Box Field": "",
+  "Wachlarz":  "https://www.youtube.com/watch?v=JfGS1TrrYSk"
+};
+</script>
+<link rel="icon" href="assets/wideoteka/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/wideoteka.css">
+</head>
+<body class="tape-layout">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol id="i-cards" viewBox="0 0 24 24"><g transform="rotate(10 14 12)"><rect x="7.5" y="3" width="13.5" height="17.5" rx="2"/><path d="m14 7 1.15 3.2L18 11.5l-2.85 1.1L14 16l-1.1-3.4-3-1.1 3-1.3Z" fill="currentColor" stroke="none"/></g><path d="m5 5-2 .4L1.7 6.8l1.5 13.4q.1 1.3 2 1.3l7.8-1"/></symbol>
+ <symbol id="i-tape" viewBox="0 0 24 24"><rect x="1.5" y="4.5" width="21" height="15" rx="2.5"/><path d="M5 19.5l1-3h12l1 3"/><rect x="5" y="8" width="14" height="5" rx="2.5"/><circle cx="7.7" cy="10.5" r=".55"/><circle cx="16.3" cy="10.5" r=".55"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+ <symbol id="i-rew" viewBox="0 0 24 24"><path d="M12 5 2 12l10 7V5m10 0L12 12l10 7V5" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-fwd" viewBox="0 0 24 24"><path d="m2 5 10 7-10 7V5m10 0 10 7-10 7V5" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-pop" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+
+ <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+ <symbol id="i-deck" viewBox="0 0 24 24"><rect x="5.6" y="4.3" width="12.8" height="15.4" rx="1.6"/><path d="M1.5 7v10M22.5 7v10"/></symbol>
+ <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+ <symbol id="i-contract" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></symbol>
+ <symbol id="i-left" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+ <symbol id="i-right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+ <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M4.6 8.3C.2 10.1-.6 15.1 8 16.4l-2.7-3m2.8 3L5 19M19.4 8.3c5.9 2.4 4.3 7.3-3.1 8.1"/><rect x="8" y="4" width="8" height="9.5" rx="1.3"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z"/></symbol>
+ <symbol id="i-hand" viewBox="0 0 24 24"><path d="M7.8 12.6V4a1.65 1.65 0 0 1 3.3 0v7.4-3.6a1.65 1.65 0 1 1 3.3 0v3.6-2a1.65 1.65 0 1 1 3.3 0v2.7-1.6a1.65 1.65 0 0 1 3.3 0V15c0 3.8-2.5 6.7-6.4 6.7h-1.4c-2.2 0-3.5-.8-5.3-2.7L3 13.4a1.7 1.7 0 0 1 2.4-2.3l2.4 1.5Z"/></symbol>
+ <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7.5 4v16m9-16v16M3 9h4m10 0h4M3 15h4m10 0h4M8 12h8"/></symbol>
+ <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.9"/><path d="M15.5 15.5 21 21M7.6 10.5h5.8m-2.9-3v6"/></symbol>
+</defs>
+</svg>
+<header>
+ <div class="brand"><img src="assets/wideoteka/mark.svg" alt="" width="47" height="30"><span>Matuzale<span class="dot">.</span></span></div>
+ <div class="sources" role="group" aria-label="Kolekcja">
+   <button data-cards aria-pressed="false"><svg><use href="#i-cards"/></svg>Karty</button>
+   <button data-videos aria-pressed="true"><svg><use href="#i-tape"/></svg>Wideoteka</button>
+ </div>
+ <div class="tools">
+  <div class="modes" role="group" aria-label="Widok">
+   <button id="shelf" aria-pressed="true" aria-label="Karuzela" title="Karuzela"><svg><use href="#i-deck"/></svg><span>Karuzela</span></button>
+   <button id="wall" aria-pressed="false" aria-label="Siatka" title="Siatka"><svg><use href="#i-grid"/></svg><span>Siatka</span></button>
+  </div>
+  <button id="screen" class="circle" aria-label="Pełny ekran" title="Pełny ekran"><svg><use href="#i-expand"/></svg></button>
+  <button id="shrink" class="circle" aria-label="Zamknij zbliżenie" title="Zamknij zbliżenie (Esc)" hidden><svg><use href="#i-close"/></svg></button>
+ </div>
+</header>
+<main id="deck" aria-label="Karuzela kaset">
+ <section id="stage" aria-label="Model kasety">
+  <div id="light"></div>
+  <div id="shadow"></div>
+  <div id="standin" aria-hidden="true"></div>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <button id="inspect" aria-label="Wybierz kasetę"></button>
+  <button class="edge" id="edgeL" tabindex="-1" aria-label="Wybierz poprzednią kasetę"></button>
+  <button class="edge" id="edgeR" tabindex="-1" aria-label="Wybierz następną kasetę"></button>
+ </section>
+ <div class="info">
+  <div class="switcher">
+   <button id="prev" class="circle" aria-label="Poprzednia kaseta" title="Poprzednia kaseta (←)"><svg><use href="#i-left"/></svg></button>
+   <div id="caption" aria-live="polite" aria-atomic="true"><h2 id="name"></h2><p id="meta"></p></div>
+   <button id="next" class="circle" aria-label="Następna kaseta" title="Następna kaseta (→)"><svg><use href="#i-right"/></svg></button>
+  </div>
+  <nav id="dots" aria-label="Wybierz kasetę"></nav>
+ </div>
+ <footer>
+  <p class="hint"><svg><use href="#i-hand"/></svg><span id="hint"></span></p>
+  <div class="actions">
+   <button id="magnify" class="circle" aria-pressed="false" title="Detal ×2" aria-label="Powiększenie dwukrotne" hidden>2×</button>
+   <button id="zoom" class="circle" title="Powiększ kasetę" aria-label="Powiększ kasetę"><svg><use href="#i-zoom"/></svg></button>
+   <button class="text-btn" id="turn" title="Obróć kasetę (R)"><svg><use href="#i-rotate"/></svg>Obróć</button>
+   <button class="text-btn" id="open"><svg><use href="#i-tape"/></svg><span>Wybierz kasetę</span></button>
+   <a class="yt-link" id="yt-main" hidden target="_blank" rel="noopener noreferrer"><svg class="broadcast" viewBox="0 -12 530 232" aria-hidden="true">
+   <g class="rails" fill="none" stroke-width="20.5" stroke-linecap="butt" stroke-linejoin="round">
+     <path pathLength="1" d="M92 144H540" stroke="#af54fa"/>
+     <path pathLength="1" d="M91 164H540" stroke="#ff0647"/>
+     <path pathLength="1" d="M88 184H540" stroke="#ffb712"/>
+   </g>
+   <g class="bend" fill="none" stroke-width="20.6" stroke-linecap="butt" stroke-linejoin="round">
+     <path d="M-5 164H85L190 99Q200 93 190 87L84 26Q71 18 71 35V132" stroke="#210803" stroke-width="68"/>
+     <path pathLength="1" d="M-5 184H90L200 116Q224 95 201 70L93 10Q51 -4 51 35V132" stroke="#ffb813" transform="translate(0 6) scale(1 .9674)"/>
+     <path pathLength="1" d="M-5 164H84L184 103Q201 93 184 83L84 25Q71 19 71 35V131" stroke="#ff003e"/>
+     <path pathLength="1" d="M-5 144H78L158 93L91 55V125" stroke="#af51ff"/>
+   </g>
+   <g class="tubetype">
+     <text x="226" y="94" fill="#fff5c9" font-family="Georgia,Times New Roman,serif" font-size="86" font-weight="bold" letter-spacing="-7" textLength="259" lengthAdjust="spacingAndGlyphs" stroke="#fff1bc" stroke-width="1.8">YouTube</text>
+     <text class="slogan" x="230" y="122" fill="#ffdc8a" stroke="none" font-family="Georgia,serif" font-size="21" font-weight="bold" letter-spacing="2.1" textLength="253" lengthAdjust="spacingAndGlyphs">BROADCAST YOURSELF</text>
+   </g>
+   <path d="M491 50l20-20m-16 0h16v16" stroke="#fff5d4" fill="none" stroke-width="4" stroke-linecap="square"/>
+  </svg></a>
+  </div>
+ </footer>
+</main>
+<section id="grid" aria-label="Siatka kaset" hidden></section>
+<dialog id="detail" aria-labelledby="d-title">
+ <div class="detail-body" tabindex="-1" autofocus>
+  <div class="viewing">
+    <div class="media">
+      <img id="frame" alt="" draggable="false"><video id="film" playsinline preload="metadata" hidden></video>
+      <canvas id="phosphor" hidden aria-hidden="true"></canvas>
+    </div>
+    <section class="recorder" aria-label="Mechanizm kasety">
+      <div class="readout"><span id="mode" role="status">Wczytywanie</span><span id="status" role="status"></span></div>
+      <div id="machine">
+        <canvas id="simple" width="1024" height="646" aria-hidden="true"></canvas>
+        <button id="machine-view" aria-label="Powiększ szpule" aria-pressed="false"></button>
+        <button class="spindle" id="reel-left" aria-label="Lewa szpula. Przytrzymaj, aby przewinąć w lewo"></button>
+        <button class="spindle" id="reel-right" aria-label="Prawa szpula. Przytrzymaj, aby przewinąć w prawo"></button>
+      </div>
+      <div class="console">
+       <div class="deck-meter" role="group" aria-label="Licznik taśmy">
+        <div class="digit" id="elapsed"><span></span><svg aria-hidden="true"></svg></div>
+        <div class="indicators" aria-hidden="true">
+          <div class="lamps"><i data-light="rewind">◀◀</i><i data-light="pause">Ⅱ</i><i data-light="play">▶</i><i data-light="forward">▶▶</i></div>
+          <strong id="counter-mode">TAPE</strong>
+        </div>
+        <div class="digit" id="total"><span></span><svg aria-hidden="true"></svg></div>
+       </div>
+       <div class="transport">
+        <div class="piano">
+         <button id="rewind" aria-label="Przytrzymaj, aby przewinąć w lewo" title="Przytrzymaj, aby przewinąć w lewo"><span><svg><use href="#i-rew"/></svg>REW</span></button>
+         <button id="play" aria-label="Odtwórz" title="Odtwórz"><span><svg><use href="#i-play"/></svg>PLAY</span></button>
+         <button id="forward" aria-label="Przytrzymaj, aby przewinąć w prawo" title="Przytrzymaj, aby przewinąć w prawo"><span><svg><use href="#i-fwd"/></svg>F.FWD</span></button>
+         <button id="pause" aria-label="Pauza" title="Pauza"><span><svg><use href="#i-pause"/></svg>PAUSE</span></button>
+         <button id="eject" aria-label="Wyjmij kasetę" title="Wyjmij kasetę"><span><svg viewBox="0 0 24 24"><path d="M2 15L12 3l10 12zM2 18h20v3H2z" stroke="none" fill="currentColor"/></svg>EJECT</span></button>
+        </div>
+        <div class="knob-wrap">
+         <div role="slider" id="volume" tabindex="0" aria-label="Głośność" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65"><div></div></div>
+         <span>VOL</span>
+        </div>
+       </div>
+      </div>
+    </section>
+  </div>
+  <div class="footnote"><div class="about">
+   <h2 id="d-title"></h2><p id="d-meta"></p>
+   <p id="description"><span id="copy"></span></p>
+  </div>
+  <div class="files">
+   <a class="yt-link" id="yt-out" hidden target="_blank" rel="noopener noreferrer"><svg class="broadcast" viewBox="0 -12 530 232" aria-hidden="true">
+   <g class="rails" fill="none" stroke-width="20.5" stroke-linecap="butt" stroke-linejoin="round">
+     <path pathLength="1" d="M92 144H540" stroke="#af54fa"/>
+     <path pathLength="1" d="M91 164H540" stroke="#ff0647"/>
+     <path pathLength="1" d="M88 184H540" stroke="#ffb712"/>
+   </g>
+   <g class="bend" fill="none" stroke-width="20.6" stroke-linecap="butt" stroke-linejoin="round">
+     <path d="M-5 164H85L190 99Q200 93 190 87L84 26Q71 18 71 35V132" stroke="#210803" stroke-width="68"/>
+     <path pathLength="1" d="M-5 184H90L200 116Q224 95 201 70L93 10Q51 -4 51 35V132" stroke="#ffb813" transform="translate(0 6) scale(1 .9674)"/>
+     <path pathLength="1" d="M-5 164H84L184 103Q201 93 184 83L84 25Q71 19 71 35V131" stroke="#ff003e"/>
+     <path pathLength="1" d="M-5 144H78L158 93L91 55V125" stroke="#af51ff"/>
+   </g>
+   <g class="tubetype">
+     <text x="226" y="94" fill="#fff5c9" font-family="Georgia,Times New Roman,serif" font-size="86" font-weight="bold" letter-spacing="-7" textLength="259" lengthAdjust="spacingAndGlyphs" stroke="#fff1bc" stroke-width="1.8">YouTube</text>
+     <text class="slogan" x="230" y="122" fill="#ffdc8a" stroke="none" font-family="Georgia,serif" font-size="21" font-weight="bold" letter-spacing="2.1" textLength="253" lengthAdjust="spacingAndGlyphs">BROADCAST YOURSELF</text>
+   </g>
+   <path d="M491 50l20-20m-16 0h16v16" stroke="#fff5d4" fill="none" stroke-width="4" stroke-linecap="square"/>
+  </svg></a>
+  </div></div>
+ </div>
+</dialog>
+<noscript>Włącz JavaScript, aby otworzyć wideotekę.</noscript>
+<script type="module" src="js/wideoteka/app.js"></script>
+</body></html>

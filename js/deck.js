@@ -434,6 +434,7 @@ export async function createDeck() {
         <span class="deck__hint--touch">Tap to lift a card. Slide one finger to tilt it and explore the light; release to relax. Use Flip card to turn it over, or Put back to return it.</span>
         <span class="deck__theme-hint">Flip Clam Triple to switch the site theme.</span>
       </p>
+      ${document.querySelector('[data-library-open]') ? `<a class="deck__library" href="wideoteka.html" aria-haspopup="dialog" data-library-open>${document.querySelector('[data-library-open]').textContent}</a>` : ''}
       <button type="button" class="deck__close">Close <span aria-hidden="true">✕</span></button>
     </div>
     <ul class="deck__grid" style="--mid: ${(CARDS.length - 1) / 2}">${CARDS.map(cardMarkup).join("")}</ul>

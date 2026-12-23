@@ -642,3 +642,32 @@ test('all tape sleeves share one size and T-120 format', async ({ page }) => {
     expect(result.gap).toBeGreaterThanOrEqual(0);
   }
 });
+
+test('the art tape connects the existing cards to seven fixed CRT previews', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/?lang=pl');
+  await page.locator('.project-tape--art').evaluate(el => el.click());
+  const link = page.locator('#tape-player-screen [data-library-open]');
+  await expect(link).toHaveText('Wideoteka');
+  await link.click();
+  const library = page.frameLocator('.mz-collections iframe');
+  await expect(library.locator('#grid button')).toHaveCount(7);
+  let fixed;
+  for (const n of [1, 2, 3, 4, 5, 6, 7]) {
+    await library.locator('#dots button').nth(n-1).click();
+    await library.locator('#open').click();
+    await expect(library.locator('.media:is(.analogue, .scan-only)')).toBeVisible();
+    await expect(library.locator('#crt, video[src], iframe')).toHaveCount(0);
+    await expect(library.locator('.piano button:disabled')).toHaveCount(4);
+    await expect(library.locator('#yt-out')).toBeVisible({ visible: [1,3,4,7].includes(n) });
+    const panel = await library.locator('#eject').boundingBox();
+    if (!fixed) fixed = panel;
+    expect(panel).toEqual(fixed);
+    await library.locator('#eject').click();
+  }
+  await library.locator('header [data-cards]').click();
+  await expect(page.locator('.deck .tcard')).toHaveCount(36);
+  await page.locator('.deck__library').click();
+  await library.locator('a.brand').click();
+  await expect(link).toBeFocused();
+});
