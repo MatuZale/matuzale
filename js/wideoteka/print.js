@@ -1,3 +1,4 @@
+import { engrave } from './engravings.js';
 import { num } from './data.js';
 const TAU = Math.PI * 2,
   black = '#030408',
@@ -191,76 +192,12 @@ export function textureArt(d, idx, logo, back = false, res = 2400) {
     436,
     grad(0, 0, 870, 470, '#ffffff14', '#01010108', '#0000001c', '#ffffff10', '#0505050a'),
   );
-  // Individually printed guilloches. Line spacing deliberately varies with curvature.
-  let spectrum = grad(529, 63, 761, 342, ...d.wave);
-  c.save();
-  if (back) {
-    c.translate(1000, 0);
-    c.scale(-1, 1);
-  }
-  if (d.kind === 'silk') {
-    for (let i = 0; i <= 85; i++) {
-      let t = i / 85;
-      let q = new Path2D();
-      q.moveTo(15, 370 + t * 64);
-      q.bezierCurveTo(289, 408 + 84 * t, 358 + t * 150, 358, 524 + t * 128, 129 + 78 * t);
-      q.bezierCurveTo(620 + 110 * t, -31 + 248 * t, 691 + 164 * t, 103, 826 - 94 * t, -73);
-      path(q, null, grad(505, 194, 810, 65, ...d.wave), 1.15 + 0.45 * Math.sin(t * 7));
-    }
-  } else if (d.kind === 'flower') {
-    c.translate(616, 264);
-    c.scale(0.7, 1);
-    spectrum = grad(-120, -235, 160, -80, ...d.wave);
-    for (let i = 0; i < 42; i++) {
-      let q = new Path2D();
-      for (let j = 0; j <= 540; j++) {
-        let a = (j * TAU) / 540,
-          r = 158 + i * 2.35 + (48 - i * 0.44) * Math.sin(7 * a + i * 0.044);
-        q.lineTo(r * Math.cos(a + i * 0.004), r * Math.sin(a + i * 0.004));
-      }
-      path(q, null, spectrum, 1.45);
-    }
-  } else if (d.kind === 'thorn') {
-    // Spiral engraved on the label, following the arc in the original still.
-    c.translate(686, 99);
-    for (let j = 0; j < 72; j++) {
-      const t = j / 71,
-        q = new Path2D();
-      for (let n = 0; n <= 300; n++) {
-        const a = n * 0.031,
-          rad = (2.1 + 4.5 * t) * Math.exp(a * 0.46);
-        const theta = a - 2.67 - t * 0.39 + 0.026 * Math.cos(8 * a + 3 * t);
-        q.lineTo(rad * Math.cos(theta), rad * Math.sin(theta) * 0.9);
-      }
-      path(q, null, grad(-198, 129, 26, -8, ...d.wave), 1.15);
-    }
-  } else if (d.kind === 'boxes') {
-    for (let i = -16; i <= 15; i++)
-      for (let j = -15; j <= 16; j++) {
-        let r = Math.round(7 + Math.sin(j * 0.55 + i * 0.23) * 5 + rand() * 5);
-        rect(639 + i * 13 - r * 0.5, 223 + j * 13 - r * 0.5, r, r, d.wave[Math.floor(rand() * 4)], 1);
-      }
-  } else if (d.kind === 'rays') {
-    for (let i = 0; i < 84; i++) {
-      let a = i / 84;
-      line(375 + a * 57, 423, 427 + a * 442, 8, spectrum, 1.5 + a * 1.6);
-    }
+  engrave(c, d, back);
+  if (!back) {
+    rect(46, 44, 500, 129, grad(507, 0, 546, 0, d.label, d.label + '00'));
+    rect(768, 44, 186, 129, grad(768, 0, 810, 0, d.label + '00', d.label));
   } else {
-    const vhs = d.kind === 'vhs';
-    for (let i = 0; i < (vhs ? 5 : 3); i++) {
-      const q = new Path2D();
-      q.moveTo(1, 326 + i * 26);
-      q.bezierCurveTo(702, 690 + i * 28, 496 + i * 62, 33, 663 + i * 52, -32);
-      path(q, null, vhs ? d.wave[i] : grad(381, 485, 690, 46, ...d.wave), vhs ? 23 : 37);
-    }
-  }
-  c.restore();
-  if (!back && d.kind !== 'silk') {
-    rect(46, 44, 505, 129, grad(476, 0, 548, 0, d.label, d.label + '00'));
-    rect(756, 44, 203, 367, grad(758, 0, 843, 0, d.label + '00', d.label));
-  }
-  if (back) {
-    rect(46, 45, 908, 371, grad(0, 304, 0, 395, d.label + '00', d.label));
+    rect(46, 44, 908, 129, grad(400, 0, 590, 0, d.label, d.label + '00', d.label + '00', d.label));
   }
   // Gentle manufacturing texture in the label stock
   for (let j = 0; j < 1400; j++) {
@@ -269,7 +206,7 @@ export function textureArt(d, idx, logo, back = false, res = 2400) {
     line(x, y, x + 60 + rand() * 220, y, j % 2 ? '#00000008' : '#ffffff09', 0.56);
   }
   rect(46, 415, 908, 56, d.label + 'f4');
-  line(71, 416, 929, 416, ink + 'af', 1);
+  line(71, 415, 929, 415, ink + '60', 1);
   if (!back) {
     c.drawImage(d.light ? logo.light : logo.dark, 68, 70, 117, (117 * 687) / 948);
     label(d.title, 190, 144, 90, ink, 800, -4.3, 'Arial', d.kind === 'silk' ? 294 : 318);
@@ -277,7 +214,6 @@ export function textureArt(d, idx, logo, back = false, res = 2400) {
     label('VOL.', 812, 154, 12, ink, 700, 0.2);
     for (let j = 0; j < 24; j++) line(846 + j * 3, 145, 843 + j * 3, 154, accent, 1.6);
   } else {
-    rect(46, 44, 908, 129, d.label + 'db');
     label(d.title, 78, 129, 76, ink, 800, -4, 'Arial', 345);
     label(d.series.toUpperCase(), 920, 103, 26, ink, 700, 1.4, 'Arial', 401, 'right');
     label(
@@ -293,43 +229,74 @@ export function textureArt(d, idx, logo, back = false, res = 2400) {
       'right',
     );
   }
-  rect(79, 237, 80, 78, accent, 6);
-  label(back ? 'B' : 'A', 118, 303, 71, d.label, 900, -3, 'Arial', 65, 'center');
-  for (let i = 0; i < 3; i++) {
-    let x = 81 + i * 27;
-    path(new Path2D('M' + x + ' 332 l20 11 -20 11 Z'), ink);
+  // Channel selector on the left. The two arcs echo the windows of the hubs.
+  const stock = d.kind === 'rays' ? '#ffdf86' : d.light ? '#075583' : d.ink;
+  const onStock = d.light ? (d.kind === 'rays' ? ink : white) : d.label;
+  function arc(x, y, radius, start, end, color, weight) {
+    const ring = new Path2D();
+    ring.arc(x, y, radius, start * TAU, end * TAU);
+    path(ring, null, color, weight);
   }
-  c.save();
-  c.translate(873, 380);
-  c.rotate(-Math.PI / 2);
-  label('STEREO', 0, 0, 24, ink, 800, 1.1, 'Arial', 140);
-  line(0, 10, 159, 10, ink, 1.2);
-  label(
-    'TYPE ' + (d.kind === 'lago' ? 'IV' : d.kind === 'rays' ? 'I' : 'II'),
-    0,
-    33,
-    21,
-    ink,
-    800,
-    2.4,
-    'Arial',
-    115,
-  );
-  rect(110, 19, 46, 13, accent);
-  label(d.kind === 'rays' ? '120   μs   EQ' : '70   μs      EQ', 0, 55, 14, ink, 700, 2.4);
-  c.restore();
-  for (let j = 0; j < 3; j++) line(80 + 11 * j, 449, 86 + 11 * j, 429, accent, 7);
-  label('MATUZALE', 123, 450, 23, ink, 800, 0.15);
-  label('MZ–' + num(idx + 1) + '   /   ' + d.time, 300, 450, 18, ink, 600, 0.5, 'Plex');
-  label(d.type, 534, 450, 20, ink, 800, 1, 'Arial', 153);
-  disk(713, 442, 10, null, ink, 1.8);
-  disk(724, 442, 10, null, ink, 1.8);
-  label('NR', 743, 449, 18, ink, 700, 0.4);
-  for (let x = 797; x < 921; ) {
-    const w = 0.8 + Math.floor(rand() * 4);
-    rect(x, 432, w, 21, ink);
-    x += w + 1 + 2 * rand();
+  const center = 112;
+  disk(center, axis, 39, stock);
+  arc(center, axis, 46, -0.44, 0.44, ink, 2);
+  arc(center, axis, 51, -0.30, 0.30, stock, 2);
+  label(back ? 'B' : 'A', center, 308, 57, onStock, 900, 0, 'Arial', 56, 'center');
+  label('SIDE', center, 218, 16, ink, 700, 3.2, 'Plex', 80, 'center');
+  label(d.time, center, 373, 23, ink, 700, 0.5, 'Plex', 94, 'center');
+
+  if (back) {
+    // The catalog bars are a graphic signature, not a retail product code.
+    c.save();
+    c.translate(888, 289);
+    c.rotate(-Math.PI / 2);
+    const bars = seed(610 + idx);
+    for (let x = -76; x < 76; ) {
+      const w = 1 + Math.floor(bars() * 4);
+      rect(x, -31, w, 42, ink);
+      x += w + 1 + Math.floor(bars() * 3);
+    }
+    label('MZ  26  ' + num(idx + 1), 0, 35, 18, ink, 700, 3, 'Plex', 146, 'center');
+    c.restore();
+  } else {
+    // A stereo phase trace, with one frequency ratio per film.
+    const cx = 887;
+    arc(cx, 276, 47, 0, 1, ink + '70', 1.2);
+    for (let i = 0; i < 24; i++) {
+      const a = i * TAU / 24;
+      const r = i % 6 ? 44 : 39;
+      line(cx + r * Math.cos(a), 276 + r * Math.sin(a),
+        cx + 47 * Math.cos(a), 276 + 47 * Math.sin(a), ink, 1.4);
+    }
+    const phase = new Path2D();
+    for (let j = 0; j <= 320; j++) {
+      const t = TAU * j / 320;
+      phase.lineTo(cx + 32 * Math.sin((idx + 2) * t + 0.54), 276 + 29 * Math.sin((idx + 3) * t));
+    }
+    path(phase, null, stock, 2.4);
+    label('L    +    R', cx, 213, 15, ink, 700, 1, 'Plex', 90, 'center');
+    label('STEREO', cx, 357, 22, ink, 900, 0.25, 'Arial', 99, 'center');
   }
+
+  // A continuous twin track runs between the film series and recording stock.
+  path(new Path2D('M46 414 H257 L228 473 H46 Z'), stock);
+  label('MATUZALE', 72, 451, 26, onStock, 900, -0.9, 'Arial', 144);
+  label(d.series.toUpperCase(), 274, 450, 21, ink, 800, 0.35, 'Arial', 230);
+  const pair = d.light ? [stock, ink] : [d.wave[0], d.wave.at(-1)];
+  for (let k = 0; k < 2; k++) {
+    const trace = new Path2D();
+    for (let j = 0; j <= 180; j++) {
+      const u = j / 180;
+      const envelope = Math.sin(Math.PI * u) ** 2;
+      const a = TAU * (2.5 + 0.35 * idx) * u + k * 1.5;
+      trace.lineTo(518 + 185 * u, 442 + (k ? 3 : -3) + 13 * envelope * Math.sin(a));
+    }
+    path(trace, null, pair[k], 2.7);
+  }
+  const type = d.kind === 'lago' ? 'IV' : d.kind === 'rays' ? 'I' : 'II';
+  line(721, 458, 737, 426, stock, 3);
+  label(d.type + '  ' + type, 845, 441, 20, ink, 800, 1, 'Arial', 182, 'center');
+  label((type === 'I' ? '120' : '70') + ' μs  EQ', 845, 460, 14, ink, 700, 2, 'Plex', 154, 'center');
   c.restore();
   // Optical window and wound tape
   let win = (r, f, s, w) => rect(reels[0] - r, axis - r, 424 + 2 * r, 2 * r, f, r, s, w);
