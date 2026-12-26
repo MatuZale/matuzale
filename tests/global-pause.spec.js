@@ -24,11 +24,14 @@ test('tape pause holds and resumes the attractor, wave and animated buoy', async
   await expect.poll(() => seam.evaluate(el => el.toDataURL()), { timeout: 5000 }).not.toBe(wave);
 });
 
-test('the contact shark glides, freezes in place and respects reduced motion', async ({ page }) => {
+test('the contact landscape moves, freezes in place and respects reduced motion', async ({ page }) => {
   await page.goto('/?lang=pl#contact');
-  const shark = page.locator('.contact__shark.is-ready');
-  await expect(shark).toBeInViewport();
-  const picture = () => shark.evaluate(el => el.toDataURL());
+  const gates = page.locator('.contact__gates.is-ready');
+  await expect(gates).toBeInViewport();
+  await expect(page.locator('#contact .socials a')).toHaveCount(4);
+  await expect(page.locator('#contact a[href^="mailto:"]')).toBeVisible();
+  await expect(page.locator('#nav-shark')).toHaveCount(1);
+  const picture = () => gates.evaluate(el => el.toDataURL());
   const start = await picture();
   await expect.poll(picture).not.toBe(start);
   const pause = page.locator('[data-tape-action="pause"]');
@@ -40,9 +43,10 @@ test('the contact shark glides, freezes in place and respects reduced motion', a
   await expect.poll(picture).not.toBe(frozen);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
-  await shark.scrollIntoViewIfNeeded();
-  await expect.poll(() => shark.evaluate(el => el.clientWidth < 390 &&
+  await gates.scrollIntoViewIfNeeded();
+  await expect.poll(() => gates.evaluate(el => el.clientWidth < 390 &&
     el.width === Math.round(el.clientWidth * Math.min(2, devicePixelRatio)))).toBe(true);
+  expect(await page.locator('#contact').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   const still = await picture();
   await page.waitForTimeout(350);
   expect(await picture()).toBe(still);

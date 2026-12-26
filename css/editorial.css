@@ -232,12 +232,12 @@
 .contact { background: linear-gradient(to bottom, transparent 45%, var(--bg) 100%), radial-gradient(ellipse at 75% 50%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 60%), var(--bg); }
 #contact .contact__title { max-width: 22ch; }
 .contact__inner { position: relative; }
-.contact__shark {
-  display: block; align-self: center; width: min(100%, 34rem); height: auto; aspect-ratio: 1.52;
+.contact__gates {
+  display: block; align-self: center; width: min(100%, 36rem); height: auto; aspect-ratio: 1.06;
   pointer-events: none; margin-top: 1rem;
-  background: url("../assets/tape-nori-shark.webp") center / 84% auto no-repeat;
+  background: url("../assets/contact/still.webp") center / contain no-repeat;
 }
-.contact__shark.is-ready { background: none; }
+.contact__gates.is-ready { background: none; }
 @media (max-width: 600px) {
   #contact { padding-block: 1.75rem 2.5rem; }
   #contact .contact__title { font-size: 9.25vw; margin-bottom: 1rem; }
@@ -248,13 +248,13 @@
     display: flex; justify-content: center; padding: .5rem .3rem; min-height: 44px;
     font-size: clamp(.78rem, 3.65vw, .95rem);
   }
-  .contact__shark { margin-top: .5rem; }
+  .contact__gates { margin-top: .5rem; }
 }
 @media (min-width: 950px) {
   #contact :is(.contact__title, .section__lead, .socials) { max-width: 54%; }
-  .contact__shark {
-    position: absolute; top: 50%; right: -2%; transform: translateY(-50%);
-    margin: 0; width: 48%; height: 117%; max-height: 38rem;
+  .contact__gates {
+    position: absolute; top: 50%; right: -3%; transform: translateY(-50%);
+    margin: 0; width: 52%; height: calc(100% + 108px); max-height: 740px;
   }
 }
 .footer { border-top: 0; padding-top: 2.5rem; }
