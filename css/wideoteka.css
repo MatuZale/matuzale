@@ -2723,43 +2723,133 @@ body.exploded.dragging #inspect {
   }
 }
 
-/* Soundtrack transport is independent of the continuous REW / F.FWD keys. */
-#tracks:not([hidden]) {
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:clamp(7px, 2vw, 22px);
-  padding:10px clamp(8px,2.1vw,20px);
-  color:#f6f2e9;
-  background:linear-gradient(#24252a,#191a1e);
-  box-shadow:inset 0 1px #ffffff18, inset 0 -1px #000a;
+/* One smoked window for the MiniDisc text matrix and the segment clock. */
+.with-tracks .deck-meter {
+  flex-wrap: wrap;
+  height: auto;
+  padding-block: clamp(9px, 3cqw, 14px) clamp(6px, 2cqw, 10px);
+  row-gap: clamp(7px, 2.4cqw, 11px);
 }
-#tracks button {
-  display:grid;
-  place-items:center;
-  border:1px solid #faf3e345;
-  border-radius:5px;
-  min-width:0;
-  flex:0 0 44px;
-  height:44px;
-  padding:0;
-  color:#ede9dd;
-  background:linear-gradient(#44454a,#27282e);
-  box-shadow:0 2px 3px #0008;
-  cursor:pointer;
+#tracks {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  padding-bottom: clamp(7px, 2.4cqw, 10px);
+  border-bottom: 1px solid #7effdd2a;
 }
-#tracks button:disabled {opacity:.33;cursor:default}
-#tracks button:enabled:hover, #tracks button:focus-visible {border-color:#ffbf68;color:#ffbf68}
-#tracks button:enabled:active {transform:translateY(1px);background:#18191b}
-#tracks svg {width:19px;height:19px;fill:currentColor;stroke:none}
-#tracks .track-meta {display:flex;align-items:center;gap:clamp(8px,2vw,20px);min-width:0;flex:0 1 373px}
-#tracks .track-index {display:grid;flex:none;gap:4px;padding-right:clamp(7px,2vw,18px);border-right:1px solid #ffffff24;font:600 12px/1.2 Plex,monospace;color:#f6b458}
-#track-start {color:#b0aeb6}
-#tracks .track-label {display:grid;gap:3px;min-width:0;line-height:1.2;overflow-wrap:anywhere}
-#track-title {font-size:16px}
-#track-artist {font-size:13px;color:#c5c3c6}
-@media (max-width:480px) {
-  #tracks .track-index {font-size:10px}
-  #track-title {font-size:14px}
-  #track-artist {font-size:12px}
+#track-number {
+  flex: none;
+  color: #ffbd5b;
+  text-shadow: 0 0 5px #ff8e1466;
+  font: 600 clamp(11px, 3.65cqw, 16px)/1 Plex, monospace;
+  letter-spacing: .035em;
+}
+#track-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.matrix-window {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  filter: drop-shadow(0 0 2px #69e9c877);
+}
+.matrix-strip {
+  display: flex;
+  gap: 3em;
+  width: max-content;
+}
+.matrix-strip svg {
+  display: block;
+  flex: none;
+  height: clamp(12px, 4.25cqw, 17px);
+  width: auto;
+  fill: currentColor;
+  stroke: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .matrix-window { display: none; }
+  #track-label {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    overflow-wrap: anywhere;
+    font: 600 clamp(12px, 4cqw, 16px)/1.35 Plex, monospace;
+  }
+}
+.with-tracks .transport { gap: 2.5%; }
+.with-tracks .piano {
+  width: 83%;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  padding-inline: 4px;
+}
+.with-tracks .knob-wrap { width: 14.5%; }
+.with-tracks .piano button span { font-size: clamp(8px, 2.4cqw, 10.5px); }
+.with-tracks :is(#track-prev, #track-next) {
+  --key: #c2c2b9;
+  --lit: #f0efe6;
+  --basekey: #a4a69e;
+  --foot: #61605b;
+}
+@container (max-width: 258px) {
+  .with-tracks .piano button span { font-size: 7px; }
+  .with-tracks .piano { gap: 1px; }
+}
+
+/* The screen switch lives on the source rail, clear of the picture. */
+#detail .readout { height: 31px; }
+.screen-key {
+  gap: 6px;
+  padding: 0 10px;
+  min-height: 31px;
+  border: 1px solid #0c0d0e;
+  border-radius: 4px;
+  color: #ede9dd;
+  background: linear-gradient(#48494b, #292a2c);
+  box-shadow: inset 0 1px #ffffff42, 0 2px 0 #101011, 0 3px 1px #ffffff24;
+  font: 600 10px/1 Plex, monospace;
+  letter-spacing: .055em;
+}
+.screen-key svg { width: 16px; height: 16px; stroke-width: 2.3; }
+.screen-key:enabled:is(:hover, :focus-visible) { color: #ffbd5b; }
+.screen-key:enabled:active { transform: translateY(2px); box-shadow: inset 0 2px 3px #000b; }
+.screen-key:disabled { opacity: .48; cursor: default; }
+#status:not(:empty) + .screen-key { padding-inline: 6px; font-size: 0; gap: 0; }
+#detail.cinema {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+#detail.cinema :is(.detail-body, .viewing, .media) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  border-radius: 0;
+}
+#detail.cinema :is(.recorder, .footnote), #detail.cinema .media:before { display: none; }
+#video-return {
+  position: absolute;
+  z-index: 3;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: 42px;
+  height: 40px;
+  opacity: .5;
+}
+#video-return:is(:hover, :focus-visible) { opacity: 1; }
+#video-return svg { width: 21px; height: 21px; }
+.matrix-window:has(svg + svg) {
+  mask-image: linear-gradient(90deg, transparent, black 2px, black calc(100% - 9px), transparent);
 }

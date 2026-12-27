@@ -115,9 +115,12 @@ window.MatuzaleVideos = {
       <img id="frame" alt="" draggable="false"><video id="film" playsinline preload="metadata" hidden></video>
       <canvas id="phosphor" hidden aria-hidden="true"></canvas>
       <div id="tube" hidden></div>
+      <button id="video-return" class="screen-key" hidden><svg aria-hidden="true"><use href="#i-contract"/></svg></button>
     </div>
     <section class="recorder" aria-label="Mechanizm kasety">
-      <div class="readout"><span id="mode" role="status">Wczytywanie</span><span id="status" role="status"></span></div>
+      <div class="readout"><span id="mode" role="status">Wczytywanie</span><span id="status" role="status"></span>
+        <button id="video-screen" class="screen-key" disabled><svg aria-hidden="true"><use href="#i-expand"/></svg>SCREEN</button>
+      </div>
       <div id="machine">
         <canvas id="simple" width="1024" height="646" aria-hidden="true"></canvas>
         <button id="machine-view" aria-label="Powiększ szpule" aria-pressed="false"></button>
@@ -126,6 +129,11 @@ window.MatuzaleVideos = {
       </div>
       <div class="console">
        <div class="deck-meter" role="group" aria-label="Licznik taśmy">
+        <div id="tracks" role="group" hidden>
+          <strong id="track-number" aria-hidden="true"></strong>
+          <output id="track-label" aria-live="polite" aria-atomic="true"></output>
+          <div class="matrix-window" aria-hidden="true"><div class="matrix-strip"></div></div>
+        </div>
         <div class="digit" id="elapsed"><span></span><svg aria-hidden="true"></svg></div>
         <div class="indicators" aria-hidden="true">
           <div class="lamps"><i data-light="rewind">◀◀</i><i data-light="pause">Ⅱ</i><i data-light="play">▶</i><i data-light="forward">▶▶</i></div>
@@ -135,9 +143,11 @@ window.MatuzaleVideos = {
        </div>
        <div class="transport">
         <div class="piano">
+         <button type="button" id="track-prev" hidden><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h3v16H4zm16 0L8 12l12 8z" fill="currentColor" stroke="none"/></svg>PREV</span></button>
          <button id="rewind" aria-label="Przytrzymaj, aby przewinąć w lewo" title="Przytrzymaj, aby przewinąć w lewo"><span><svg><use href="#i-rew"/></svg>REW</span></button>
          <button id="play" aria-label="Odtwórz" title="Odtwórz"><span><svg><use href="#i-play"/></svg>PLAY</span></button>
          <button id="forward" aria-label="Przytrzymaj, aby przewinąć w prawo" title="Przytrzymaj, aby przewinąć w prawo"><span><svg><use href="#i-fwd"/></svg>F.FWD</span></button>
+         <button type="button" id="track-next" hidden><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4h3v16h-3zM4 4l12 8-12 8z" fill="currentColor" stroke="none"/></svg>NEXT</span></button>
          <button id="pause" aria-label="Pauza" title="Pauza"><span><svg><use href="#i-pause"/></svg>PAUSE</span></button>
          <button id="eject" aria-label="Wyjmij kasetę" title="Wyjmij kasetę"><span><svg viewBox="0 0 24 24"><path d="M2 15L12 3l10 12zM2 18h20v3H2z" stroke="none" fill="currentColor"/></svg>EJECT</span></button>
         </div>
@@ -148,14 +158,6 @@ window.MatuzaleVideos = {
        </div>
       </div>
     </section>
-  </div>
-  <div id="tracks" role="group" hidden>
-    <button type="button" id="track-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h3v16H4zm16 0L8 12l12 8z"/></svg></button>
-    <div class="track-meta" aria-live="polite" aria-atomic="true">
-      <div class="track-index"><strong id="track-number"></strong><time id="track-start"></time></div>
-      <div class="track-label"><strong id="track-title"></strong><span id="track-artist"></span></div>
-    </div>
-    <button type="button" id="track-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4h3v16h-3zM4 4l12 8-12 8z"/></svg></button>
   </div>
   <div class="footnote"><div class="about">
    <h2 id="d-title"></h2><p id="d-meta"></p>
