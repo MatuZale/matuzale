@@ -47,6 +47,25 @@ export function drawFallback(canvas, cover, state, magnify, disc = false) {
   }
   if (disc) {
     c.drawImage(cover, 185, 0, 630, 630);
+    // The printed front is square. Mask the rotor in its 630-unit artwork
+    // and reconstruct the sector underneath the fixed shutter by symmetry.
+    c.save();
+    c.translate(500, 315);
+    c.beginPath();
+    c.arc(0, 0, 273, 0, tau);
+    c.clip();
+    c.beginPath();
+    c.rect(-315, -315, 630, 630);
+    c.roundRect(-315, -83, 249, 166, 12);
+    c.clip('evenodd');
+    c.rotate(state.angleL);
+    c.drawImage(cover, -315, -315, 630, 630);
+    c.beginPath();
+    c.rect(-315, -315, 315, 630);
+    c.clip();
+    c.scale(-1, 1);
+    c.drawImage(cover, -315, -315, 630, 630);
+    c.restore();
     return;
   }
   c.drawImage(cover, 0, 0, 1000, 630);

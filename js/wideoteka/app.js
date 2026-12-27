@@ -685,7 +685,8 @@ function showWork() {
     src: '',
     youtube: youtubeLink(selected),
     poster: shots[selected],
-    cover: covers[selected],
+    // The shelf image may show the reverse after a flip. The drive needs the front.
+    cover: library[selected].kind === 'md' ? items[selected].querySelector('img') : covers[selected],
   });
 }
 $('open').onclick = () => showWork();

@@ -96,25 +96,35 @@
     section.addEventListener('pointerleave', () => {
       targetX = targetY = 0;
     });
-    new ResizeObserver(sync).observe(canvas);
+    // A resize or a page restore can put a stopped canvas back on screen
+    // before the next observer delivery. Recheck only on lifecycle events.
+    function refreshVisibility() {
+      const r = canvas.getBoundingClientRect();
+      visible = r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight;
+      sync();
+    }
+    new ResizeObserver(refreshVisibility).observe(canvas);
+    window.addEventListener('pageshow', refreshVisibility);
     new MutationObserver(sync).observe(root, {
       attributes: true,
       attributeFilter: ['data-theme', 'class'],
     });
-    document.addEventListener('visibilitychange', sync);
+    document.addEventListener('visibilitychange', refreshVisibility);
     document.addEventListener('tape-pause-change', sync);
     reduced.addEventListener('change', sync);
     dark.addEventListener('change', sync);
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    new IntersectionObserver((entries) => {
+      // A quick exit and re-entry can be delivered together.
+      visible = entries.at(-1).isIntersecting;
       sync();
     }).observe(canvas);
+    refreshVisibility();
   }
 
   // The static frame stays in place if textures fail to load or decode.
   const near = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry.isIntersecting) return;
+    (entries) => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
       near.disconnect();
       start().catch((error) => console.warn('Contact landscape unavailable', error));
     },

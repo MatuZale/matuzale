@@ -44,8 +44,8 @@ void main(){
   gl_Position.xy+=shift*gl_Position.w;
 }`;
 
-// Radial diffraction is tied to the light and viewing angle. The etched rings
-// rotate with the platter, while the reflected softboxes stay in the studio.
+// Diffraction follows the local disc coordinates. Only the shutter shadow
+// uses the housing's frame. The studio highlights follow the view direction.
 const fragmentShader = `
 uniform float bright, opening, spin;
 uniform int finish;
@@ -91,7 +91,7 @@ void main(){
    c=vec3(.83,.88,1.);
    a=clamp(.015+.08*key+.18*strip+.6*edge+.09*opening,.01,.84);
  }else if(finish==6){
-   float theta=atan(p.y,p.x)+spin+.68*R.x+.22*R.y;
+   float theta=atan(p.y,p.x)+.68*R.x+.22*R.y;
    float t=abs(sin(theta))+.08*R.y*cos(theta)+.031*sin(rad*.18);
    vec3 tint=mix(vec3(.015,.009,.023),vec3(.73,.043,.15),smoothstep(.15,.43,t));
    tint=mix(tint,vec3(.24,.67,.67),smoothstep(.43,.64,t));

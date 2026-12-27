@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "print:tapes": "node tools/print-tapes.mjs",
-    "test": "node --check js/deck.js && node tests/tape-seams.test.js && node tests/attractor-numerics.test.js",
+    "test": "node --check js/deck.js && node tests/tape-seams.test.js && node tests/attractor-numerics.test.js && node tests/contact-motion.test.js",
     "test:mobile": "playwright test"
   },
   "devDependencies": {
