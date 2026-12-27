@@ -1,3 +1,5 @@
+import { trackControls } from './tracks.js';
+import { createDiscMotor } from './disc-motor.js';
 import { english } from './language.js';
 import { winding, clock, drawFallback } from './transport.js';
 import { bindHold, heldPosition, traverseSeconds } from './hold.js';
@@ -19,6 +21,8 @@ export function createPlayer({ draw3D, release3D, reduced }) {
   const reels = [$('reel-left'), $('reel-right')],
     keys = ['rewind', 'play', 'forward', 'pause'];
   const crt = createCRT(film, $('frame'), $('phosphor'), reduced);
+  const showTrack = trackControls(english, jumpTrack);
+  let motor = null;
   let opts,
     source = 'empty',
     started = false,
@@ -111,7 +115,25 @@ export function createPlayer({ draw3D, release3D, reduced }) {
     ui();
     schedule();
   }
+  function jumpTrack(seconds) {
+    if (!detail.open || !opts?.tracks || !available() || hold) return;
+    const resume = seekPending?.resume ?? running;
+    elapsed = Math.min(seconds, duration);
+    if (source === 'file') film.currentTime = elapsed;
+    else if (!started) {
+      cuedAt = elapsed;
+      yt.cueVideoById({ videoId: new URL(opts.youtube).searchParams.get('v'), startSeconds: elapsed });
+    } else {
+      seekPending = { to: elapsed, until: performance.now() + 2000, resume };
+      yt.seekTo(elapsed, true);
+      if (resume) yt.playVideo();
+      else yt.pauseVideo();
+    }
+    display();
+    redraw();
+  }
   function display() {
+    showTrack(available() ? opts?.tracks : null, elapsed);
     if (!available()) {
       readout($('elapsed'), '--:--');
       readout($('total'), '--:--');
@@ -153,9 +175,23 @@ export function createPlayer({ draw3D, release3D, reduced }) {
       }
     } else sampleFilm();
     display();
-    if (previous < 0 || (elapsed !== previous && (!reduced.matches || !running || time - lastDraw > 200))) {
+    // The spindle keeps moving after the media clock has stopped. Use the
+    // same angle for the WebGL rotor, the Canvas fallback and the shelf.
+    let rotor;
+    if (motor) {
+      const rate = source === 'youtube' ? yt?.getPlaybackRate?.() : film.playbackRate;
+      const ratio = hold ? hold.direction * 3 : running ? (rate || 1) : 0;
+      if (reduced.matches) {
+        motor = null;
+      } else {
+        motor.drive(time, ratio);
+        rotor = motor.sample(time);
+      }
+    }
+    const spinning = rotor && (rotor.speed !== 0 || rotor.angle !== memory.get(opts.index)?.state.angleL);
+    if (previous < 0 || spinning || (elapsed !== previous && (!reduced.matches || !running || time - lastDraw > 200))) {
       const state = winding(elapsed, duration);
-      state.angleL += phaseL;
+      state.angleL = rotor ? rotor.angle : state.angleL + phaseL;
       state.angleR += phaseR;
       if (reduced.matches) state.angleL = state.angleR = state.guideAngle = 0;
       previous = elapsed;
@@ -165,10 +201,11 @@ export function createPlayer({ draw3D, release3D, reduced }) {
       $('simple').hidden = ok;
       if (!ok) drawFallback($('simple'), opts.cover, state, zoomed, opts.kind === 'md');
     }
-    if (running || hold || seekPending) schedule();
+    if (running || hold || seekPending || rotor?.speed) schedule();
   }
   function pause() {
     if (!available()) return;
+    if (seekPending) seekPending.resume = false;
     if (source === 'file') film.pause();
     if (source === 'youtube' && yt) yt.pauseVideo();
     if (!hold) sampleFilm();
@@ -253,6 +290,8 @@ export function createPlayer({ draw3D, release3D, reduced }) {
     }
   }
   function cleanup() {
+    showTrack(null, 0);
+    motor = null;
     clearTimeout(waitingNotice);
     stopHold(null, false);
     releaseAll();
@@ -328,7 +367,7 @@ export function createPlayer({ draw3D, release3D, reduced }) {
           if (state === 1) yt.pauseVideo();
           return;
         }
-        if (seekPending && state === 1) {
+        if (seekPending && !seekPending.resume && state === 1) {
           yt.pauseVideo();
           return;
         }
@@ -373,6 +412,7 @@ export function createPlayer({ draw3D, release3D, reduced }) {
     cleanup();
     opts = next;
     const md = opts.kind === 'md';
+    if (md) motor = createDiscMotor(memory.get(opts.index)?.state.angleL);
     document.querySelector('.recorder').ariaLabel = md
       ? 'MiniDisc'
       : english
@@ -523,6 +563,9 @@ export function createPlayer({ draw3D, release3D, reduced }) {
     if (document.hidden) releaseAll();
     redraw();
   });
-  reduced.addEventListener('change', redraw);
+  reduced.addEventListener('change', () => {
+    if (detail.open && opts?.kind === 'md' && !reduced.matches) motor = createDiscMotor();
+    redraw();
+  });
   return { open, redraw, audio, state: (i) => memory.get(i)?.state || winding() };
 }

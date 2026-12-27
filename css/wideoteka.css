@@ -2722,3 +2722,44 @@ body.exploded.dragging #inspect {
     font-size: 11px;
   }
 }
+
+/* Soundtrack transport is independent of the continuous REW / F.FWD keys. */
+#tracks:not([hidden]) {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(7px, 2vw, 22px);
+  padding:10px clamp(8px,2.1vw,20px);
+  color:#f6f2e9;
+  background:linear-gradient(#24252a,#191a1e);
+  box-shadow:inset 0 1px #ffffff18, inset 0 -1px #000a;
+}
+#tracks button {
+  display:grid;
+  place-items:center;
+  border:1px solid #faf3e345;
+  border-radius:5px;
+  min-width:0;
+  flex:0 0 44px;
+  height:44px;
+  padding:0;
+  color:#ede9dd;
+  background:linear-gradient(#44454a,#27282e);
+  box-shadow:0 2px 3px #0008;
+  cursor:pointer;
+}
+#tracks button:disabled {opacity:.33;cursor:default}
+#tracks button:enabled:hover, #tracks button:focus-visible {border-color:#ffbf68;color:#ffbf68}
+#tracks button:enabled:active {transform:translateY(1px);background:#18191b}
+#tracks svg {width:19px;height:19px;fill:currentColor;stroke:none}
+#tracks .track-meta {display:flex;align-items:center;gap:clamp(8px,2vw,20px);min-width:0;flex:0 1 373px}
+#tracks .track-index {display:grid;flex:none;gap:4px;padding-right:clamp(7px,2vw,18px);border-right:1px solid #ffffff24;font:600 12px/1.2 Plex,monospace;color:#f6b458}
+#track-start {color:#b0aeb6}
+#tracks .track-label {display:grid;gap:3px;min-width:0;line-height:1.2;overflow-wrap:anywhere}
+#track-title {font-size:16px}
+#track-artist {font-size:13px;color:#c5c3c6}
+@media (max-width:480px) {
+  #tracks .track-index {font-size:10px}
+  #track-title {font-size:14px}
+  #track-artist {font-size:12px}
+}

@@ -456,6 +456,7 @@ function composeShelf(render = true) {
       obj.shift.set((2 * x) / width, (-2 * dy) / height);
       obj.rotation.set(rx, ry, rz, 'ZXY');
       obj.scale.setScalar(s);
+      if (obj.isDisc) obj.lamp.set(0, 0);
       obj.setWinding(player.state(i));
       obj.luminance.value = brightness;
     } else {
@@ -665,7 +666,12 @@ const player = createPlayer({
     main.assemble(0);
     main.shift.set(0, expanded ? -0.126 : 0);
     main.scale.setScalar(main.isDisc ? Math.min(1.17, (1.48 * h) / w) : 1);
-    main.rotation.set(y, -x, 0, 'ZXY');
+    if (main.isDisc) {
+      // Match the optical preview. Move the light more than the cartridge.
+      const u = x / 0.12, v = y / 0.1;
+      main.lamp.set(0.16 * u, -0.118 * v);
+      main.rotation.set(-0.018 + 0.016 * v, -0.023 + 0.042 * u, 0, 'ZXY');
+    } else main.rotation.set(y, -x, 0, 'ZXY');
     main.luminance.value = 1;
     main.setWinding(state);
     gl.render(scene, playerCamera);

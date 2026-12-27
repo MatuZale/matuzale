@@ -149,6 +149,14 @@ window.MatuzaleVideos = {
       </div>
     </section>
   </div>
+  <div id="tracks" role="group" hidden>
+    <button type="button" id="track-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h3v16H4zm16 0L8 12l12 8z"/></svg></button>
+    <div class="track-meta" aria-live="polite" aria-atomic="true">
+      <div class="track-index"><strong id="track-number"></strong><time id="track-start"></time></div>
+      <div class="track-label"><strong id="track-title"></strong><span id="track-artist"></span></div>
+    </div>
+    <button type="button" id="track-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4h3v16h-3zM4 4l12 8-12 8z"/></svg></button>
+  </div>
   <div class="footnote"><div class="about">
    <h2 id="d-title"></h2><p id="d-meta"></p>
    <p id="description"><span id="copy"></span></p>

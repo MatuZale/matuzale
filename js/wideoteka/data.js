@@ -1,3 +1,4 @@
+import { kasane } from './tracks.js';
 export const library = [
   {
     title: 'Iryzacja',
@@ -99,6 +100,7 @@ export const library = [
     ink: '#ffb547',
     wave: ['#ffb547', '#ff81ba', '#ab6de2', '#4adbe2'],
     kind: 'md',
+    tracks: kasane,
     description:
       'Dwie mapy zespolone płynnie przechodzą jedna w drugą. W 11:16 trzy świetlne łuki prowadzą do tej samej elipsy po jednym, dwóch i trzech krokach.',
   },
