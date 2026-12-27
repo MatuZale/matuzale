@@ -34,7 +34,7 @@ export const clock = (seconds) => {
 
 // Canvas alternative for browsers without WebGL. Use the same time and radii,
 // preserving the hub cutouts, stationary window scale and highlights.
-export function drawFallback(canvas, cover, state, magnify) {
+export function drawFallback(canvas, cover, state, magnify, disc = false) {
   if (!cover?.naturalWidth) return;
   const c = canvas.getContext('2d');
   c.resetTransform();
@@ -44,6 +44,10 @@ export function drawFallback(canvas, cover, state, magnify) {
     c.translate(500, 315);
     c.scale(1.48, 1.48);
     c.translate(-500, -288);
+  }
+  if (disc) {
+    c.drawImage(cover, 185, 0, 630, 630);
+    return;
   }
   c.drawImage(cover, 0, 0, 1000, 630);
   c.save();

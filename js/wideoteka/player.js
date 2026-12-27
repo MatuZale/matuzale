@@ -92,10 +92,16 @@ export function createPlayer({ draw3D, release3D, reduced }) {
           : 'Przewijanie ▶▶'
       : currentLabel;
     $('mode').classList.toggle('playing', running || !!hold);
-    $('counter-mode').textContent = !ready ? (loading ? 'LOAD' : 'STOP') : started ? 'TIME' : 'TAPE';
+    $('counter-mode').textContent = !ready
+      ? loading
+        ? 'LOAD'
+        : 'STOP'
+      : started || opts?.kind === 'md'
+        ? 'TIME'
+        : 'TAPE';
     reels.forEach((b, k) => {
-      b.hidden = !ready || running;
-      b.disabled = !ready || running;
+      b.hidden = !ready || running || opts?.kind === 'md';
+      b.disabled = b.hidden;
       b.classList.toggle('turning', !!hold && hold.direction === (k ? 1 : -1));
     });
   }
@@ -113,8 +119,8 @@ export function createPlayer({ draw3D, release3D, reduced }) {
     }
     const f = limit(elapsed / duration, 0, 1);
     const pct = Math.round(f * 1000);
-    readout($('elapsed'), !started ? percent(1000 - pct) : clock(elapsed));
-    readout($('total'), !started ? percent(pct) : clock(duration));
+    readout($('elapsed'), !started && opts.kind !== 'md' ? percent(1000 - pct) : clock(elapsed));
+    readout($('total'), !started && opts.kind !== 'md' ? percent(pct) : clock(duration));
   }
   function sampleFilm() {
     if (source === 'file') {
@@ -157,7 +163,7 @@ export function createPlayer({ draw3D, release3D, reduced }) {
       if (available()) memory.set(opts.index, { elapsed, duration, state, source });
       const ok = draw3D(face, state, zoomed, tiltX, tiltY);
       $('simple').hidden = ok;
-      if (!ok) drawFallback($('simple'), opts.cover, state, zoomed);
+      if (!ok) drawFallback($('simple'), opts.cover, state, zoomed, opts.kind === 'md');
     }
     if (running || hold || seekPending) schedule();
   }
@@ -366,6 +372,13 @@ export function createPlayer({ draw3D, release3D, reduced }) {
   function open(next) {
     cleanup();
     opts = next;
+    const md = opts.kind === 'md';
+    document.querySelector('.recorder').ariaLabel = md
+      ? 'MiniDisc'
+      : english
+        ? 'Tape transport'
+        : 'Mechanizm kasety';
+    $('eject').title = $('eject').ariaLabel = english ? 'Eject' : md ? 'Wyjmij MiniDisc' : 'Wyjmij kasetę';
 
     if (navigator.userActivation?.isActive) audio.prime();
     if (!opts.cover.complete) opts.cover.addEventListener('load', redraw, { once: true });
@@ -373,7 +386,7 @@ export function createPlayer({ draw3D, release3D, reduced }) {
     $('frame').src = opts.poster;
     $('frame').alt = english ? 'Still from ' + opts.title : 'Kadr z filmu „' + opts.title + '”';
     $('d-title').textContent = opts.title;
-    $('d-meta').textContent = opts.series + '  ·  ' + opts.time + '  ·  1080p';
+    $('d-meta').textContent = opts.series + '  ·  ' + opts.time + (md ? '  ·  MD 60' : '  ·  1080p');
     $('copy').textContent = opts.description;
     $('status').textContent = '';
     if (!detail.open) detail.showModal();
@@ -470,13 +483,22 @@ export function createPlayer({ draw3D, release3D, reduced }) {
   function setZoom(v) {
     zoomed = v;
     tiltX = tiltY = 0;
-    const label = v
-      ? english
-        ? 'Show full cassette'
-        : 'Pokaż całą kasetę'
-      : english
-        ? 'Zoom in on reels'
-        : 'Powiększ szpule';
+    const label =
+      opts?.kind === 'md'
+        ? v
+          ? english
+            ? 'Show full MiniDisc'
+            : 'Pokaż cały MiniDisc'
+          : english
+            ? 'Zoom in on disc'
+            : 'Powiększ płytę'
+        : v
+          ? english
+            ? 'Show full cassette'
+            : 'Pokaż całą kasetę'
+          : english
+            ? 'Zoom in on reels'
+            : 'Powiększ szpule';
     face.classList.toggle('expanded', v);
     $('machine-view').setAttribute('aria-pressed', String(v));
     $('machine-view').ariaLabel = label;

@@ -643,7 +643,7 @@ test('all tape sleeves share one size and T-120 format', async ({ page }) => {
   }
 });
 
-test('the art tape connects the existing cards to seven fixed CRT previews offline', async ({page}) => {
+test('the art tape connects the existing cards to eight fixed CRT previews offline', async ({page}) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'onLine', { value: false }));
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?lang=pl');
@@ -652,15 +652,15 @@ test('the art tape connects the existing cards to seven fixed CRT previews offli
   await expect(link).toHaveText('Wideoteka');
   await link.click();
   const library = page.frameLocator('.mz-collections iframe');
-  await expect(library.locator('#grid button')).toHaveCount(7);
+  await expect(library.locator('#grid button')).toHaveCount(8);
   let fixed;
-  for (const n of [1, 2, 3, 4, 5, 6, 7]) {
+  for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) {
     await library.locator('#dots button').nth(n-1).click();
     await library.locator('#open').click();
     await expect(library.locator('.media:is(.analogue, .scan-only)')).toBeVisible();
     await expect(library.locator('#crt, video[src], iframe')).toHaveCount(0);
     await expect(library.locator('.piano button:disabled')).toHaveCount(4);
-    await expect(library.locator('#yt-out')).toBeVisible({ visible: [1,3,4,7].includes(n) });
+    await expect(library.locator('#yt-out')).toBeVisible({ visible: [1,2,3,4,7,8].includes(n) });
     const panel = await library.locator('#eject').boundingBox();
     if (!fixed) fixed = panel;
     expect(panel).toEqual(fixed);
@@ -676,7 +676,7 @@ test('the art tape connects the existing cards to seven fixed CRT previews offli
 test('YouTube transport follows the player and locks on embedding errors', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/wideoteka.html');
-  await expect(page.locator('#grid button')).toHaveCount(7);
+  await expect(page.locator('#grid button')).toHaveCount(8);
   await expect(page.locator('script[src*="youtube"], #tube iframe')).toHaveCount(0);
   // Model YouTube's asynchronous events without contacting it from the test server.
   await page.evaluate(() => {
@@ -691,7 +691,7 @@ test('YouTube transport follows the player and locks on embedding errors', async
         node.replaceWith(document.createElement('iframe'));
         queueMicrotask(() => events.onReady({ target: this }));
       }
-      getDuration() { return this.state === -1 ? 0 : 240; }
+      getDuration() { return this.state === -1 ? 0 : this.videoId === 'YAM4y_5lz_w' ? 3600 : 240; }
       getCurrentTime() { return this.time; }
       getPlayerState() { return this.state; }
       change(state) {
@@ -737,6 +737,13 @@ test('YouTube transport follows the player and locks on embedding errors', async
   await page.locator('#eject').click();
   await expect(page.locator('#tube iframe')).toHaveCount(0);
   expect(await page.evaluate(() => window.player.destroyed)).toBe(true);
+  await open(8);
+  expect(await page.evaluate(() => window.player.videoId)).toBe('YAM4y_5lz_w');
+  await page.evaluate(() => window.player.change(5));
+  await expect(page.locator('#total')).toHaveText('1:00:00');
+  await expect(page.locator('#reel-left')).toBeHidden();
+  await expect(page.locator('#reel-right')).toBeHidden();
+  await page.locator('#eject').click();
   await open(3);
   await page.evaluate(() => window.player.events.onError({ data: 150 }));
   await expect(page.locator('#tube iframe')).toHaveCount(0);
@@ -744,4 +751,25 @@ test('YouTube transport follows the player and locks on embedding errors', async
   await expect(page.locator('#mode')).toHaveText('Tylko YouTube');
   await expect(page.locator('#yt-out')).toHaveAttribute('href', /ekkTgy4-nQY/);
   expect(await page.locator('#eject').boundingBox()).toEqual(position);
+});
+
+test('KASANE opens a disc instead of reels and leaves tape inspection intact', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto('/wideoteka.html?lang=pl#kasane');
+  await expect(page.locator('#name')).toHaveText('KASANE');
+  await expect(page.locator('#yt-main')).toHaveAttribute('href', /YAM4y_5lz_w/);
+  await page.locator('#explode').click();
+  await expect(page.locator('#parts-map')).toHaveClass(/ready/);
+  await page.keyboard.press('3');
+  await expect(page.locator('#part-title')).toContainText('Płyta');
+  await expect(page.locator('#wind-trial')).toBeHidden();
+  await page.locator('#assemble').click();
+  await expect(page.locator('.service')).toBeHidden();
+  await page.locator('#next').click();
+  await expect(page.locator('#name')).toHaveText('Iryzacja');
+  await page.locator('#explode').click();
+  await expect(page.locator('#parts-map')).toHaveClass(/ready/);
+  await page.keyboard.press('3');
+  await expect(page.locator('#part-title')).toContainText('Szpule');
+  await expect(page.locator('#wind-trial')).toBeVisible();
 });

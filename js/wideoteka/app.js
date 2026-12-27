@@ -6,6 +6,7 @@ import { connectCollections } from './switch.js';
 import * as T from './three.module.min.js';
 import { library, num } from './data.js';
 import { tape, partsReady } from './model.js';
+import { miniDisc, discReady } from './minidisc.js';
 import { createAssembly } from './assembly.js';
 import { mark, markReady } from './brand.js';
 
@@ -24,7 +25,10 @@ const covers = [],
   dots = [],
   items = [],
   cache = new Map();
-let selected = 0,
+const discArt = new Image();
+discArt.src = shots[library.findIndex((item) => item.kind === 'md')];
+const startIndex = location.hash === '#kasane' ? library.findIndex((d) => d.kind === 'md') : 0;
+let selected = startIndex,
   grid = false,
   zoom = false,
   drag = null,
@@ -48,8 +52,8 @@ let yaw = 0,
   targetLean = 0,
   flip = 0,
   flipped = false,
-  index = 0,
-  pos = 0,
+  index = startIndex,
+  pos = startIndex,
   hover = 0;
 let macro = false,
   panX = 0,
@@ -60,11 +64,14 @@ const extent = new T.Vector3(),
   angles = new T.Euler(0, 0, 0, 'ZXY');
 // Constrain the perspective projection rather than the unrotated label bounds.
 function fit(rx, ry, rz) {
+  const md = library[selected].kind === 'md';
+  const w = md ? 345 : 500,
+    h = md ? 325 : 315;
   const d = 2350;
   let factor = 1;
   angles.set(rx, ry, rz, 'ZXY');
   for (let i = 0; i < 8; i++) {
-    extent.set(i & 1 ? 500 : -500, i & 2 ? 315 : -315, i & 4 ? 63 : -63).applyEuler(angles);
+    extent.set(i & 1 ? w : -w, i & 2 ? h : -h, i & 4 ? 63 : -63).applyEuler(angles);
     let frac = Math.max(Math.abs(extent.x) / width, Math.abs(extent.y) / height);
     const reach = (frac * size * d) / 480 + extent.z;
     if (reach > d) factor = Math.min(factor, d / reach);
@@ -106,6 +113,7 @@ library.forEach((d, i) => {
   $('description').append(spacer);
   const preview = new Image();
   preview.src = 'assets/wideoteka/' + 'front' + i + '.webp';
+  if (d.kind === 'md') preview.dataset.disc = '';
   preview.alt = '';
   preview.draggable = false;
   fallback.appendChild(preview);
@@ -142,6 +150,7 @@ library.forEach((d, i) => {
 function caption() {
   backdrop(grid ? -1 : selected);
   const d = library[selected];
+  const md = d.kind === 'md';
   root.style.setProperty('--accent', d.ink);
   root.style.setProperty(
     '--ink',
@@ -156,10 +165,14 @@ function caption() {
     document.createElement('b'),
     Object.assign(document.createElement('time'), { textContent: d.time }),
     document.createElement('b'),
-    '1080p',
+    md ? 'MD 60' : '1080p',
   );
   $('inspect').ariaLabel =
-    (english ? (zoom ? 'Zoom out of ' : 'Select ') : (zoom ? 'Oddal' : 'Wybierz') + ' kasetę ') + d.title;
+    (english
+      ? zoom
+        ? 'Zoom out of '
+        : 'Select '
+      : (zoom ? 'Oddal' : 'Wybierz') + (md ? ' MiniDisc ' : ' kasetę ')) + d.title;
   $('inspect').removeAttribute('title');
   const video = youtubeLink(selected);
   for (const a of [$('yt-main'), $('yt-out')]) {
@@ -172,8 +185,18 @@ function caption() {
     } else a.removeAttribute('href');
   }
 
-  $('open').querySelector('span').textContent = english ? 'Select tape' : 'Wybierz kasetę';
-  icons($('open'), 'tape');
+  const medium = md ? 'MiniDisc' : english ? 'tape' : 'kasetę';
+  $('open').querySelector('span').textContent = (english ? 'Select ' : 'Wybierz ') + medium;
+  icons($('open'), md ? 'disc' : 'tape');
+  $('stage').ariaLabel = md ? 'MiniDisc' : english ? 'Cassette model' : 'Model kasety';
+  $('zoom').title = $('zoom').ariaLabel = english ? 'Zoom in' : 'Powiększ ' + medium;
+  $('turn').title = (english ? 'Turn ' : 'Obróć ') + medium + ' (R)';
+  $('explode').ariaLabel = english
+    ? md
+      ? 'Take the MiniDisc apart'
+      : 'Take the cassette apart'
+    : 'Rozłóż ' + medium;
+  $('explode').title = $('explode').ariaLabel + ' (D)';
   $('hint').textContent = macro
     ? english
       ? 'Drag to see details'
@@ -184,19 +207,19 @@ function caption() {
           ? 'Click to zoom out'
           : 'Kliknij, aby oddalić'
         : english
-          ? 'Drag to rotate the tape'
-          : 'Przeciągnij, aby obracać kasetę'
+          ? 'Drag to rotate the ' + medium
+          : 'Przeciągnij, aby obracać ' + medium
       : touch.matches
         ? english
-          ? 'Swipe to change tapes'
-          : 'Przesuń, aby zmienić kasetę'
+          ? 'Swipe to change titles'
+          : 'Przesuń, aby zmienić film'
         : reduced.matches
           ? english
-            ? 'Use the arrows to select a tape'
-            : 'Wybierz kasetę strzałkami'
+            ? 'Use the arrows to select a title'
+            : 'Wybierz film strzałkami'
           : english
-            ? 'Move the pointer to tilt the tape'
-            : 'Porusz kursorem, aby przechylić kasetę';
+            ? 'Move the pointer to tilt the ' + medium
+            : 'Porusz kursorem, aby przechylić ' + medium;
   dots.forEach((el, i) => el.setAttribute('aria-current', String(i === selected)));
 }
 function measureShelf() {
@@ -360,7 +383,10 @@ function init() {
 function model(i) {
   let obj = cache.get(i);
   if (!obj) {
-    obj = tape(library[i], i, mark, width < 720 ? 1550 : 2200);
+    obj =
+      library[i].kind === 'md'
+        ? miniDisc(discArt, invalidate)
+        : tape(library[i], i, mark, width < 720 ? 1550 : 2200);
     obj.frustumCulled = false;
     obj.traverse((n) => (n.frustumCulled = false));
     cache.set(i, obj);
@@ -638,7 +664,7 @@ const player = createPlayer({
     main.visible = true;
     main.assemble(0);
     main.shift.set(0, expanded ? -0.126 : 0);
-    main.scale.setScalar(1);
+    main.scale.setScalar(main.isDisc ? Math.min(1.17, (1.48 * h) / w) : 1);
     main.rotation.set(y, -x, 0, 'ZXY');
     main.luminance.value = 1;
     main.setWinding(state);
@@ -765,6 +791,9 @@ caption();
 layout();
 let meshAvailable = true;
 Promise.allSettled([
+  discReady.catch(() => {
+    meshAvailable = false;
+  }),
   partsReady.catch(() => {
     meshAvailable = false;
   }),

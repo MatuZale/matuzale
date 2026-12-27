@@ -441,6 +441,12 @@ footer {
   filter: drop-shadow(0 15px 14px #0006);
   aspect-ratio: 1000 / 630;
 }
+#grid img[data-disc] {
+  object-fit: contain;
+}
+#standin > img[data-disc] {
+  width: calc(var(--tape) * .697);
+}
 #grid span {
   display: flex;
   align-items: center;

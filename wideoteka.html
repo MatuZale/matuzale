@@ -14,7 +14,8 @@ window.MatuzaleVideos = {
   "Przesmyk":  "https://www.youtube.com/watch?v=p64ENdqLyQU&t=3s",
   "Pięć barw": "",
   "Box Field": "",
-  "Wachlarz":  "https://www.youtube.com/watch?v=JfGS1TrrYSk"
+  "Wachlarz":  "https://www.youtube.com/watch?v=JfGS1TrrYSk",
+  "KASANE":    "https://www.youtube.com/watch?v=YAM4y_5lz_w"
 };
 </script>
 <link rel="icon" href="assets/wideoteka/mark.svg" type="image/svg+xml">
@@ -24,6 +25,7 @@ window.MatuzaleVideos = {
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
  <symbol id="i-cards" viewBox="0 0 24 24"><g transform="rotate(10 14 12)"><rect x="7.5" y="3" width="13.5" height="17.5" rx="2"/><path d="m14 7 1.15 3.2L18 11.5l-2.85 1.1L14 16l-1.1-3.4-3-1.1 3-1.3Z" fill="currentColor" stroke="none"/></g><path d="m5 5-2 .4L1.7 6.8l1.5 13.4q.1 1.3 2 1.3l7.8-1"/></symbol>
+ <symbol id="i-disc" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="3"/><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M2 9h6v6H2"/></symbol>
  <symbol id="i-tape" viewBox="0 0 24 24"><rect x="1.5" y="4.5" width="21" height="15" rx="2.5"/><path d="M5 19.5l1-3h12l1 3"/><rect x="5" y="8" width="14" height="5" rx="2.5"/><circle cx="7.7" cy="10.5" r=".55"/><circle cx="16.3" cy="10.5" r=".55"/></symbol>
  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
  <symbol id="i-rew" viewBox="0 0 24 24"><path d="M12 5 2 12l10 7V5m10 0L12 12l10 7V5" fill="currentColor" stroke="none"/></symbol>
@@ -59,23 +61,23 @@ window.MatuzaleVideos = {
   <button id="shrink" class="circle" aria-label="Zamknij zbliżenie" title="Zamknij zbliżenie (Esc)" hidden><svg><use href="#i-close"/></svg></button>
  </div>
 </header>
-<main id="deck" aria-label="Karuzela kaset">
+<main id="deck" aria-label="Karuzela filmów">
  <section id="stage" aria-label="Model kasety">
   <div id="light"></div>
   <div id="shadow"></div>
   <div id="standin" aria-hidden="true"></div>
   <canvas id="scene" aria-hidden="true"></canvas>
   <button id="inspect" aria-label="Wybierz kasetę"></button>
-  <button class="edge" id="edgeL" tabindex="-1" aria-label="Wybierz poprzednią kasetę"></button>
-  <button class="edge" id="edgeR" tabindex="-1" aria-label="Wybierz następną kasetę"></button>
+  <button class="edge" id="edgeL" tabindex="-1" aria-label="Wybierz poprzedni film"></button>
+  <button class="edge" id="edgeR" tabindex="-1" aria-label="Wybierz następny film"></button>
  </section>
  <div class="info">
   <div class="switcher">
-   <button id="prev" class="circle" aria-label="Poprzednia kaseta" title="Poprzednia kaseta (←)"><svg><use href="#i-left"/></svg></button>
+   <button id="prev" class="circle" aria-label="Poprzedni film" title="Poprzedni film (←)"><svg><use href="#i-left"/></svg></button>
    <div id="caption" aria-live="polite" aria-atomic="true"><h2 id="name"></h2><p id="meta"></p></div>
-   <button id="next" class="circle" aria-label="Następna kaseta" title="Następna kaseta (→)"><svg><use href="#i-right"/></svg></button>
+   <button id="next" class="circle" aria-label="Następny film" title="Następny film (→)"><svg><use href="#i-right"/></svg></button>
   </div>
-  <nav id="dots" aria-label="Wybierz kasetę"></nav>
+  <nav id="dots" aria-label="Wybierz film"></nav>
  </div>
  <footer>
   <p class="hint"><svg><use href="#i-hand"/></svg><span id="hint"></span></p>
@@ -105,7 +107,7 @@ window.MatuzaleVideos = {
   </div>
  </footer>
 </main>
-<section id="grid" aria-label="Siatka kaset" hidden></section>
+<section id="grid" aria-label="Siatka filmów" hidden></section>
 <dialog id="detail" aria-labelledby="d-title">
  <div class="detail-body" tabindex="-1" autofocus>
   <div class="viewing">

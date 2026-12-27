@@ -92,5 +92,15 @@ export const library = [
     description:
       'Z cienkiej nici wyrastają kolejne pętle. Po półobrocie kamery tworzą koronę, która rozwija się w wachlarz.',
   },
+  {
+    title: 'KASANE',
+    series: 'MiniDisc',
+    time: '1:00:00',
+    ink: '#ffb547',
+    wave: ['#ffb547', '#ff81ba', '#ab6de2', '#4adbe2'],
+    kind: 'md',
+    description:
+      'Dwie mapy zespolone płynnie przechodzą jedna w drugą. W 11:16 trzy świetlne łuki prowadzą do tej samej elipsy po jednym, dwóch i trzech krokach.',
+  },
 ];
 export const num = (n) => String(n).padStart(2, '0');

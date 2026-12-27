@@ -6,7 +6,7 @@ import { num } from './data.js';
 
 // Callouts follow real points on the exploded meshes. Top/bottom placement
 // becomes left/right in portrait so that the parts remain large on a phone.
-const sections = [
+const tapeSections = [
   [
     'Korpus B',
     'Tylna połówka obudowy ustala położenie osi i zamyka mechanizm.',
@@ -99,9 +99,76 @@ if (english)
     ['Labels', 'Each face has its own printed label with a cutout for the cassette window.'],
     ['Screws', 'Four corner screws and a fifth near the head hold the shell together.'],
   ].forEach(([name, description], i) => {
-    sections[i][0] = name;
-    sections[i][1] = description;
+    tapeSections[i][0] = name;
+    tapeSections[i][1] = description;
   });
+const discSections = [
+  [
+    'Tacka',
+    'Tray',
+    'Tylna ścianka chroni płytę. Obróć ją, żeby zobaczyć kadr z KASANE.',
+    'Turn the protective tray over to see a frame from KASANE.',
+    [-235, 228, 0],
+  ],
+  [
+    'Wkładka',
+    'Liner',
+    'Cienki pierścień oddziela płytę od tacki.',
+    'A thin ring separates the platter from the tray.',
+    [-150, -224, 0],
+  ],
+  [
+    'Płyta',
+    'Disc',
+    'Obracaj płytę i obserwuj, jak zmieniają się pasma barw.',
+    'Turn the disc to shift the bands of colour.',
+    [40, 220, 4],
+  ],
+  [
+    'Piasta',
+    'Hub',
+    'Stalowy środek ustala oś obrotu płyty.',
+    'The steel hub centres the rotating platter.',
+    [40, 0, 10],
+  ],
+  [
+    'Ramka',
+    'Frame',
+    'Bursztynowa ramka otacza płytę i utrzymuje okienko.',
+    'The amber frame surrounds the platter and holds the window.',
+    [234, 247, 20],
+  ],
+  [
+    'Okienko',
+    'Window',
+    'Przezroczysta osłona oddziela lustrzaną powierzchnię od przesłony.',
+    'A clear shield protects the reflective surface beneath the shutter.',
+    [80, -224, 22],
+  ],
+  [
+    'Przesłona',
+    'Shutter',
+    'Na metalu widnieją symbole dwóch map zespolonych z filmu.',
+    'The metal carries the symbols of the two complex maps in the film.',
+    [-196, 55, 32],
+  ],
+  [
+    'Wkręty',
+    'Screws',
+    'Cztery wkręty zwalniają ramkę przed rozłożeniem obudowy.',
+    'Four screws release the frame before the shell separates.',
+    [0, 0, 30],
+  ],
+].map(([pl, en, info, description, point], i) => [
+  english ? en : pl,
+  english ? description : info,
+  'MD' + (i + 1),
+  point,
+  [0.093, 0.216, 0.33, 0.458, 0.59, 0.704, 0.809, 0.911][i],
+  i % 2,
+  [0.864, 0.748, 0.63, 0.505, 0.39, 0.272, 0.173, 0.082][i],
+  i % 2,
+]);
 const $ = (id) => document.getElementById(id);
 const clamp = (a, b, c) => Math.max(b, Math.min(c, a));
 const icon = (name) => '<svg aria-hidden="true"><use href="#i-' + name + '"/></svg>';
@@ -154,6 +221,7 @@ export function createAssembly({ stage, reduced, invalidate, layout, prepare, re
     point = new T.Vector3(),
     bounds = new T.Box3(),
     box = new T.Box3();
+  let sections = tapeSections;
   const partTags = sections.map(([title], i) => {
     const marker = document.createElement('button');
     marker.className = 'part-tag';
@@ -194,12 +262,15 @@ export function createAssembly({ stage, reduced, invalidate, layout, prepare, re
     audio,
     original,
     trialState;
+  function hasReels() {
+    return section === 3 && !model?.isDisc;
+  }
   function refreshReadout() {
     const value = (trialState.fraction * 100).toFixed(1).replace('.', english ? '.' : ',') + '%';
     if ($('trial-read').value !== value) $('trial-read').value = value;
   }
   function beginTrial(direction, button) {
-    if (trial || !active || closing || section !== 3) return false;
+    if (trial || !active || closing || !hasReels()) return false;
     const start = trialState.fraction;
     if (direction > 0 ? start >= 1 : start <= 0) {
       audio.clack();
@@ -292,11 +363,11 @@ export function createAssembly({ stage, reduced, invalidate, layout, prepare, re
         ? 'Pick a part for a closer look. Drag to rotate the model.'
         : 'Wybierz część, żeby obejrzeć ją z bliska. Przeciągnij, żeby obrócić model.';
     $('whole').setAttribute('aria-pressed', String(!section));
-    $('spacing').hidden = section === 3;
+    $('spacing').hidden = hasReels();
     $('spacing').classList.toggle('inactive', !!section);
-    $('wind-trial').hidden = section !== 3;
-    for (const hub of hubs) hub.hidden = section !== 3;
-    if (section === 3) refreshReadout();
+    $('wind-trial').hidden = !hasReels();
+    for (const hub of hubs) hub.hidden = !hasReels();
+    if (hasReels()) refreshReadout();
     slider.disabled = !!section;
     if (focus) $('whole').focus({ preventScroll: true });
     home();
@@ -351,6 +422,17 @@ export function createAssembly({ stage, reduced, invalidate, layout, prepare, re
     const prepared = prepare();
     if (!prepared) return;
     ({ model, title, audio, original, shelf } = prepared);
+    sections = model.isDisc ? discSections : tapeSections;
+    for (const [i, { marker }] of partTags.entries()) {
+      const label = sections[i][0];
+      marker.querySelector('span').textContent = label;
+      marker.title = label;
+      marker.ariaLabel = (english ? 'Inspect · ' : 'Pokaż osobno · ') + label;
+    }
+    bar.ariaLabel = model.isDisc ? 'MiniDisc' : english ? 'Cassette parts' : 'Budowa kasety';
+    $('assemble').innerHTML =
+      icon(model.isDisc ? 'disc' : 'tape') +
+      (english ? 'Reassemble' : model.isDisc ? 'Złóż MiniDisc' : 'Złóż kasetę');
     audio.prime();
     trialState = original;
     active = true;
@@ -423,7 +505,7 @@ export function createAssembly({ stage, reduced, invalidate, layout, prepare, re
     else $('scene').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130 }).onfinish = rejoin;
   }
   function place() {
-    if (section === 3)
+    if (hasReels())
       for (const [i, hub] of hubs.entries()) {
         const mesh = model.getObjectByName(i ? 'Piasta P' : 'Piasta L');
         point.set(0, 0, 0).applyMatrix4(mesh.matrixWorld).project(camera);
@@ -476,7 +558,7 @@ export function createAssembly({ stage, reduced, invalidate, layout, prepare, re
       map.classList.toggle('vertical', mode);
     }
     if (trial && advanceTrial()) stopTrial();
-    model.setWinding(section === 3 ? trialState : original);
+    model.setWinding(hasReels() ? trialState : original);
     const before = open;
     if (flight) {
       const f = flight;
